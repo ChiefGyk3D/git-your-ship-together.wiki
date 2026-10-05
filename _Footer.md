@@ -1,0 +1,1 @@
+_Generated from [`wiki/`](https://github.com/ChiefGyk3D/git-your-ship-together/tree/main/wiki) at commit [`2e6a170`](https://github.com/ChiefGyk3D/git-your-ship-together/commit/2e6a170474b268aaaa0de31e72e5e9d1ca19d8f6). Do not edit on github.com: open a pull request ([how](Maintaining-This-Wiki))._
