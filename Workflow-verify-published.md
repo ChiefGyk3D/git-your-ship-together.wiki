@@ -2,7 +2,9 @@
 
 **What it does.** Verifies a published image from the outside, the way an operator would: `cosign verify` for the signature,
 `cosign verify-attestation --type spdxjson` for the SBOM, `gh attestation verify` for provenance, then each platform pulled and
-your `test-command` run against it. A final `Verified` job is the gate. It stops at the first failure.
+your `test-command` run against it. Set `release-tag` and it verifies a GitHub release the same way: every asset against
+`SHA256SUMS`, build provenance for every file, and (unless `verify-release-sbom` is false) the two SBOMs a Python package release
+carries. A final `Verified` job is the gate. It stops at the first failure.
 
 **Why it exists.** The producer signs, attaches an SBOM and records provenance, and nothing proved those verify from outside. A
 signature nobody checks is a claim. Run it nightly and a release that stops verifying is a red job, not a surprise.
@@ -37,11 +39,14 @@ matches an image from [container-release](Workflow-container-release); narrow it
 change the default**, which names the maintainer. The allow-list was measured in block mode: this repository's `fixture verify`
 job refused GitHub's attestation store until its blob host was added.
 
-**Inputs** (11), read from `verify-published.yml`:
+**Inputs** (14), read from `verify-published.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
-| `image` | string | required | Image reference to verify, for example `ghcr.io/chiefgyk3d/star-daemon:latest`. A digest reference is stronger than a tag. (required) |
+| `image` | string | empty | Image reference to verify, for example `ghcr.io/chiefgyk3d/star-daemon:latest`. A digest reference is stronger than a tag. Empty skips the image checks; set this, `release-tag` or both. |
+| `release-tag` | string | empty | GitHub release tag whose assets are verified (checksums, build provenance and, by default, the SBOMs). Empty skips the release checks. |
+| `release-repository` | string | empty | owner/name holding the release; empty means the calling repository. |
+| `verify-release-sbom` | boolean | `true` | Require `sbom.cdx.json` and `sbom.spdx.json` among the release assets, listed in SHA256SUMS and of the format they claim. Turn off for a release made by artifact-release.yml, which does not write them. |
 | `identity-regexp` | string | `^https://github.com/ChiefGyk3D/` | Regular expression the cosign certificate identity must match. Both cosign commands use it. |
 | `oidc-issuer` | string | `https://token.actions.githubusercontent.com` | OIDC issuer the signing certificate must name. |
 | `verify-sbom` | boolean | `true` | Verify the SPDX SBOM attestation with `cosign verify-attestation --type spdxjson`. |
