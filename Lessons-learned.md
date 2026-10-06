@@ -1,4 +1,4 @@
-# Lessons Learned
+# Lessons learned
 
 Each of these cost at least an afternoon. They are kept in on purpose: **the mistakes are the curriculum.**
 The README's

@@ -1,4 +1,4 @@
-# Learning Path
+# Learning path
 
 You can read this repository as a course in building a hardened CI/CD setup.
 Each stage below says what to read, what you should understand afterwards, and
@@ -6,7 +6,7 @@ an exercise that makes it stick. Nothing needs an account beyond a free GitHub
 one unless noted.
 
 > **Tip:** the repository was written to be read. Comments in the workflow files
-> say *why* a line exists, and [Lessons Learned](Lessons-Learned) keeps the
+> say *why* a line exists, and [Lessons learned](Lessons-learned) keeps the
 > mistakes in.
 
 ## Stage 0: the problem (15 minutes)
@@ -25,8 +25,8 @@ Count how many lines the caller workflows have. Then open
 
 ## Stage 1: reusable workflows (1 hour)
 
-**Read:** [Concepts and Glossary](Concepts-and-Glossary) (reusable workflow,
-caller, `workflow_call`), then [Calling the Workflows](Calling-the-Workflows).
+**Read:** [Glossary](Glossary) (reusable workflow,
+caller, `workflow_call`), then [Getting started](Getting-started).
 
 **You should be able to say:** how a caller passes inputs and secrets, why
 secrets are passed by name and never with `secrets: inherit`, and why a caller
@@ -44,8 +44,8 @@ Take the line ending in `^{}` for the tag you want, because that is the
 
 ## Stage 2: threat modelling a pipeline (2 hours)
 
-**Read:** [Design Rules and Why](Design-Rules-and-Why), then
-[Secrets and Doppler](Secrets-and-Doppler).
+**Read:** [Design rules](Design-rules), then
+[Secrets: Doppler and OIDC](Secrets-Doppler-and-OIDC).
 
 **You should be able to say:** the three ways a job leaks a secret, which
 design rule closes each, and why the job that runs your tests holds no identity
@@ -60,7 +60,7 @@ Run `pytest` and read the failure message. Revert.
 
 ## Stage 3: the supply chain of what you ship (2 hours)
 
-**Read:** [Release workflows](Release-Workflows) and the glossary entries for
+**Read:** [Releases and supply chain](Releases-and-supply-chain) and the glossary entries for
 *cosign*, *SBOM*, *SLSA provenance* and *attestation*.
 
 **You should be able to say:** what a keyless signature proves, what an SBOM is
@@ -82,7 +82,7 @@ this repository's workflow and not the calling project's?
 
 ## Stage 4: network egress (1 hour)
 
-**Read:** [Egress Control](Egress-Control).
+**Read:** [Egress control](Egress-control).
 
 **You should be able to say:** the difference between `audit` and `block`, why
 the allow-list is one space-separated line, and how a new dependency announces
@@ -95,7 +95,7 @@ a `curl https://example.com` step and watch it fail with
 
 ## Stage 5: settings no YAML can set (1 hour)
 
-**Read:** [Repository Baseline](Repository-Baseline).
+**Read:** [The baseline and the weekly audit](Baseline-and-the-weekly-audit).
 
 **You should be able to say:** why a required review count of zero is *more*
 secure on a one-person repository than one, what the Actions allow-list adds on
@@ -112,7 +112,7 @@ Fix one FAIL using the `gh api` command from BASELINE.md, and run it again.
 
 ## Stage 6: tests as a contract (2 hours)
 
-**Read:** [Testing and the Contract](Testing-and-the-Contract).
+**Read:** [Testing and the contract](Testing-and-the-contract).
 
 **You should be able to say:** why structural tests (does the YAML have the
 right shape) and dogfooding (run the workflow against a real project) are both
@@ -125,7 +125,7 @@ pass or fail honestly, and read how the existing tests are parametrised over the
 
 ## Stage 7: ship a change (half a day)
 
-**Read:** [Contributing and Developing](Contributing-and-Developing).
+**Read:** [Contributing and developing](Contributing-and-developing).
 
 **Exercise:** make a small improvement (a docs fix is a fine start), run the
 checks locally, open a pull request, and read what the `CI green` gate on this
@@ -134,7 +134,7 @@ repository's own pipeline does with it.
 ## Where to go next
 
 - Build the same pattern for your own repositories: see
-  [Adopting a Repository](Adopting-a-Repository) and the "Using this for your
+  [Adopting GYST in your own project](Adopting-GYST-in-your-own-project) and the "Using this for your
   own repositories" section of
   [docs/DESIGN.md](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/docs/DESIGN.md).
 - Read the [roadmap](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/docs/ROADMAP.md)

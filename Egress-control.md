@@ -1,4 +1,4 @@
-# Egress Control
+# Egress control
 
 **Egress** is outbound network traffic from the runner. Controlling it limits where a
 compromised step, dependency or action can send data. Full reference:
@@ -6,7 +6,7 @@ compromised step, dependency or action can send data. Full reference:
 
 ## harden-runner on every job
 
-[`step-security/harden-runner`](Concepts-and-Glossary#harden-runner) is the **first step of every job**
+[`step-security/harden-runner`](Glossary) is the **first step of every job**
 (a test checks), so the policy is in place before anything else runs.
 
 | Mode | Behaviour | Used for |

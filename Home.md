@@ -1,94 +1,75 @@
-# git-your-ship-together
+# git-your-ship-together (GYST)
 
-> Reusable workflows. Repeatable builds. Less "what the fuck broke?"
+GYST is one repository of reusable GitHub Actions workflows. Instead of every
+project keeping its own six copies of a lint job, a test matrix, a container
+release, a security scan and a dependency bot, each project keeps three short
+files that say what is specific to it, and calls the shared workflows for the
+rest. A bug fixed in a shared workflow is fixed in every project on its next
+pin bump. The projects that call it today are the Python daemons, the
+Hammunition suite, a firmware project and a few lab repositories;
+[`baseline/repos.txt`](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/baseline/repos.txt) is the list, 23 repositories
+as of 2026-10-05.
 
-This wiki explains **what** this repository is, **why** it is built the way it
-is, and **how** to use it, change it, or learn from it. The repository itself
-([README](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/README.md))
-is the reference manual: every input of every workflow, every command. The wiki
-is the guided tour. It tells you what to read first, what each piece is for,
-and what went wrong along the way so you do not repeat it.
+It is also written to be read. Every rule in it came from something that
+broke or something that was measured, and the wiki says which. If you have
+never written a GitHub Actions workflow, start with
+[Getting started](Getting-started) and look words up in the
+[Glossary](Glossary). If you have, go to the workflow page you need: each
+one lists the exact inputs (generated from the YAML, so they cannot be wrong),
+the jobs, and which job is allowed to hold a token.
 
-## The one-paragraph version
+**Who it is for.** The maintainer's own projects first. Second, anyone who
+wants to see what a hardened CI setup looks like end to end, with the
+reasoning and the mistakes left in. Third, anyone who wants to copy it: see
+[Adopting GYST in your own project](Adopting-GYST-in-your-own-project).
 
-Every project I maintain needs the same things from CI: lint, tests, a container
-build, a signed release, security scans, and a way to keep dependencies fresh.
-Writing those per repository means ten copies that drift apart, and every fix
-has to be made ten times. This repository holds **one copy of each pipeline** as
-a [reusable GitHub Actions workflow](Concepts-and-Glossary#reusable-workflow).
-Each project calls them with a short YAML file that says only what is specific to
-that project. Secrets live in one place ([Doppler](Secrets-and-Doppler)), are
-fetched with short-lived identity tokens instead of stored passwords, and are
-never handed to code from a pull request.
+**The one-sentence rule.** CI in every repository calls these workflows, and
+only what is genuinely unique to a project stays local.
 
-## Who this is for
+**What every page answers, in this order:** what this is, why it exists (the
+measured incident or the threat behind it), how to use it, and what it
+refuses to do.
 
-| You are... | Start with |
+## Map
+
+| If you want to | Read |
 |---|---|
-| **Learning CI/CD or supply-chain security** and want a real, working example with the reasoning left in | [Learning Path](Learning-Path), then [Concepts and Glossary](Concepts-and-Glossary) |
-| **Using these workflows** in one of my projects or your own | [Calling the Workflows](Calling-the-Workflows), then the [Workflow Catalog](Workflow-Catalog) |
-| **Adopting a repository** into the baseline | [Adopting a Repository](Adopting-a-Repository) |
-| **Contributing** a change to a workflow | [Contributing and Developing](Contributing-and-Developing) |
-| **Debugging a red run** | [Troubleshooting](Troubleshooting) |
-| **Just curious why it is built this way** | [Design Rules and Why](Design-Rules-and-Why) |
+| Know why this exists | [Why GYST exists](Why-GYST-exists) |
+| Put a repository on it for the first time | [Getting started](Getting-started) |
+| Understand the rules every workflow follows | [Design rules](Design-rules) |
+| Understand how secrets work without a GitHub secret | [Secrets: Doppler and OIDC](Secrets-Doppler-and-OIDC) |
+| Look up one workflow | the Workflows section of the sidebar, one page each |
+| Know what each scan catches and where results land | [Security scanning explained](Security-scanning-explained) |
+| Know the repository settings no YAML can set | [The baseline and the weekly audit](Baseline-and-the-weekly-audit) |
+| Know how a release is signed and verified | [Releases and supply chain](Releases-and-supply-chain) |
+| Keep a GitHub Projects board current | [Keeping a project board current](Keeping-a-project-board-current) |
+| Copy it for your own projects | [Adopting GYST in your own project](Adopting-GYST-in-your-own-project) |
+| See what is next | [Roadmap](Roadmap) |
+| Learn from it, step by step, with exercises | [Learning path](Learning-path) |
+| Choose which workflow a repository needs | [Which workflow do I need?](Which-workflow-do-I-need) |
+| Find a file, or where a kind of change lives | [Repository map](Repository-map) |
+| Control what a job may reach on the network | [Egress control](Egress-control) |
+| Fix a red run, symptom by symptom | [Troubleshooting](Troubleshooting) |
+| Read the mistakes as lessons | [Lessons learned](Lessons-learned) |
+| Understand how the rules are tested | [Testing and the contract](Testing-and-the-contract) |
+| Change something, or cut a release | [Contributing and developing](Contributing-and-developing) |
+| Keep this wiki current | [Maintaining this wiki](Maintaining-this-wiki) |
+| Quick answers | [FAQ](FAQ) |
 
-## What you get from three short YAML files
+## Where the authority is
 
-A project that calls these workflows gets, on every push and pull request:
+The repository's [README](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/README.md) is the single source of truth and
+stays that way; this wiki explains it and does not replace it.
+[BASELINE.md](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/BASELINE.md) is the list of settings every calling
+repository must meet, and [docs/DESIGN.md](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/docs/DESIGN.md) holds the threat
+model. Where the wiki and the repository disagree, the repository is right and
+the wiki has a bug: open an issue.
 
-- **Lint, type check and a test matrix** across Python versions, operating
-  systems and Linux distributions ([CI workflows](CI-Workflows)).
-- **A container build that is run before it is trusted**, then a multi-arch
-  image pushed to GHCR, **signed** with cosign, with an **SBOM** and **SLSA
-  provenance** ([Release workflows](Release-Workflows)).
-- **Security scans**: CodeQL, gitleaks, dependency audit, dependency review,
-  Semgrep, optionally Snyk and OpenSSF Scorecard ([Security workflow](Security-Workflow)).
-- **Dependabot bumps that merge themselves** once the gate is green and only up
-  to a size you choose ([Automation workflows](Automation-Workflows)).
-- **A network allow-list on every job** so a compromised step cannot phone home
-  ([Egress Control](Egress-Control)).
+## One-time owner step for this wiki
 
-And the repository checks itself weekly: an audit confirms every adopted
-repository still meets the [baseline](Repository-Baseline).
-
-## Map of the wiki
-
-**Understand it**
-- [Learning Path](Learning-Path): a guided reading order with hands-on exercises
-- [Concepts and Glossary](Concepts-and-Glossary): OIDC, SHA pinning, SBOM, provenance, and the rest, in plain language
-- [Architecture Overview](Architecture-Overview): what a push goes through, and a map of every file
-- [Design Rules and Why](Design-Rules-and-Why): the rules, the threat each closes, and the test that enforces it
-
-**Use it**
-- [Calling the Workflows](Calling-the-Workflows): the pin, the secrets rule, a complete caller
-- [Workflow Catalog](Workflow-Catalog): every workflow at a glance
-  - [CI workflows](CI-Workflows), [Release workflows](Release-Workflows), [Security workflow](Security-Workflow), [Automation workflows](Automation-Workflows)
-- [Secrets and Doppler](Secrets-and-Doppler): how CI gets credentials without storing them in GitHub
-- [Egress Control](Egress-Control): harden-runner, audit mode, block mode
-- [Repository Baseline](Repository-Baseline): the settings no YAML can set, and the weekly audit
-- [Adopting a Repository](Adopting-a-Repository): `new-repo.sh`, step by step
-
-**Change it**
-- [Testing and the Contract](Testing-and-the-Contract): how the tests hold the rules still
-- [Contributing and Developing](Contributing-and-Developing): the dev loop, adding a workflow, cutting a release
-- [Maintaining This Wiki](Maintaining-This-Wiki): how this wiki stays current
-
-**When things go wrong**
-- [Troubleshooting](Troubleshooting): symptom to cause to fix
-- [Lessons Learned](Lessons-Learned): the mistakes, kept in on purpose
-- [FAQ](FAQ)
-
-## Honest scope
-
-- The workflows that exist today are shaped by the projects that call them
-  (mostly Python, plus shell, OpenTofu and Arduino). Most of the *design*
-  (baseline, Doppler, pinning, permissions, egress, tests) is language-neutral.
-  The [roadmap](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/docs/ROADMAP.md)
-  is the list of what is done and what is next.
-- This is a small, single-maintainer project. There is no SLA. Security reports
-  go through the private channel in
-  [SECURITY.md](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/SECURITY.md).
-- Nothing here is a secret. The identifiers, hostnames and tokens that make a
-  pipeline run are deliberately absent from this repository and this wiki.
-
-License: MIT.
+This wiki is generated by `.github/workflows/wiki.yml` from `docs/wiki/` and
+is never written by hand. GitHub does not create a wiki's git repository until
+someone saves its first page in the web UI. Until the owner opens the Wiki tab,
+chooses "Create the first page" and saves anything, the publish job fails with
+a message naming that step, and nothing else in CI is affected. After that one
+save, every push to `main` replaces the whole wiki.

@@ -1,0 +1,123 @@
+# container-release
+
+**What it does.** Builds a container image, tests it, scans it with Trivy, and only then publishes it multi-arch to GHCR (and
+Docker Hub, if asked), signs it with cosign, attaches a syft SPDX SBOM as an attestation, and records SLSA build provenance. It
+builds whatever the Dockerfile builds; the name no longer says Python. On a pull request it builds, tests and scans and stops.
+
+**Why it exists.** The same release was hand-written in nine repositories. The properties that came out of it: nothing is
+published, signed or attested from a pull request; a publishing build never reads the Actions cache; and each platform is built and
+tested natively, so the arm64 image the test runs against is the arm64 image that ships. See
+[Releases and supply chain](Releases-and-supply-chain).
+
+## Jobs and trust boundaries
+
+| Job | Holds | Notes |
+|---|---|---|
+| `plan` | `contents: read` | Works out the per-platform build matrix and the lower-cased GHCR image name |
+| `dockerfile-lint` | `contents: read` | hadolint, pinned version and per-architecture sha256, cached and hash-checked on disk |
+| `build` (per platform) | `contents: read`, `packages: write`, `security-events: write` | Builds and tests on a native runner (`ubuntu-24.04-arm` for arm64); non-root check; optional read-only probe; Trivy scan to SARIF. When publishing, pushes a temporary `<sha>-<arch>` tag |
+| `merge` | `contents: read`, `packages: write`, `id-token: write`, `attestations: write` | Joins the platform images into the index under the real tags, then signs, attaches the SBOM and records provenance. Only after a push, never on a pull request |
+
+The build job pushes only its own temporary platform tags; the signing identity exists only in `merge`.
+
+## A minimal caller
+
+```yaml
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 5 * * 1'   # weekly rebuild of `latest`, so base-image fixes ship between commits
+
+jobs:
+  container:
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/container-release.yml@<sha> # vX.Y.Z
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      security-events: write
+    secrets:
+      DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+    with:
+      push: ${{ github.event_name != 'pull_request' }}
+      docker-test-command: docker run --rm "$IMAGE" python -c "import mypkg"
+      egress-policy: block
+      doppler-project: ci
+      doppler-config: ci
+      doppler-identity-id: ${{ vars.DOPPLER_IDENTITY_ID }}
+```
+
+## Behaviour from measured trouble
+
+- **Hardening gates (2026-10-03).** hadolint on the Dockerfile; a non-root check in the workflow itself
+  (`require-non-root`, default on; fix is a `USER` instruction); an opt-in read-only root filesystem probe; and
+  `trivy-exit-code` now defaults to `"1"`, with `trivy-ignore-unfixed` so an advisory with no fix does not block. A caller with a
+  fixable high or critical goes red until its base image or dependency moves; `trivyignores` takes a `.trivyignore` whose entries
+  each carry a reason and a review date.
+- **Trivy's setuptools finding may be pip's.** pip vendors its own setuptools and msgpack under `pip/_vendor`, so upgrading
+  setuptools in the image clears nothing; `pip uninstall -y pip` as the last build step does.
+- **Temporary tags stay in GHCR** beside the index; delete them when you no longer need them.
+- **The signing certificate names the innermost workflow.** Verify with `--certificate-identity-regexp`
+  (`^https://github.com/ChiefGyk3D/git-your-ship-together/`), which matches this file and the old name alike.
+
+**Inputs** (34), read from `container-release.yml`:
+
+| Input | Type | Default | Meaning |
+|---|---|---|---|
+| `dockerfile` | string | `Dockerfile` | Path to the Dockerfile. |
+| `context` | string | `.` | Build context. |
+| `platforms` | string | `linux/amd64,linux/arm64` | Platforms for the published image. |
+| `image-name` | string | empty | Image name under ghcr.io. Defaults to the repository name, lower-cased. |
+| `push` | boolean | `false` | Publish. False builds, tests and scans only. |
+| `tags` | string | `type=ref,event=branch type=ref,event=pr type=semver,pattern={{version}} type=semver,pattern={{major}}.{{minor}} type=semver,pattern={{major}} type=sha type=raw,value=latest,enable={{is_default_branch}}` | docker/metadata-action tag rules. |
+| `docker-test-command` | string | empty | Shell run against the locally built image; `$IMAGE` names it. Empty skips the check. |
+| `hadolint` | boolean | `true` | Lint the Dockerfile with hadolint before building. |
+| `hadolint-version` | string | `2.15.1` | hadolint release to download (hadolint/hadolint), without the `v`. Changing it means changing both `hadolint-sha256-*` inputs. |
+| `hadolint-sha256-amd64` | string | `c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507` | SHA-256 of the hadolint-linux-x86_64 binary for that version. |
+| `hadolint-sha256-arm64` | string | `f6198ef8090f404dbb771abfee086eb8c48ac177f30da7fd3510aca35b344b5d` | SHA-256 of the hadolint-linux-arm64 binary for that version. |
+| `hadolint-args` | string | `--failure-threshold warning` | Arguments passed to hadolint before the Dockerfile path, split on whitespace. |
+| `hadolint-continue-on-error` | boolean | `false` | Report hadolint findings without failing the job. For a repository adopting the linter before its Dockerfile is clean. |
+| `require-non-root` | boolean | `true` | Fail when the built image runs as root (`id -u` prints 0). The fix is a `USER` instruction in the Dockerfile. Needs an `id` binary in the image; turn it off for a distroless or scratch image. |
+| `probe-read-only` | boolean | `false` | Also run the image with a read-only root filesystem (`--read-only --tmpfs /tmp`) and fail if it breaks. Enable once the image is known to write only under tmpfs or volumes. |
+| `probe-command` | string | empty | Arguments for the read-only probe, which runs `docker run --rm --read-only --tmpfs /tmp "$IMAGE" <probe-command>` with the image's own entrypoint. Must exit on its own, such as `--version`. Required when `probe-read-only` is true. |
+| `dockerhub` | boolean | `false` | Also publish to Docker Hub when the Doppler config holds DOCKERHUB_USERNAME and DOCKERHUB_TOKEN. |
+| `dockerhub-repository` | string | empty | Docker Hub repository name (without the namespace). Defaults to the repository name, lower-cased. |
+| `sign` | boolean | `true` | Sign the published image with cosign (keyless). |
+| `sbom` | boolean | `true` | Generate an SPDX SBOM with syft and attach it as a cosign attestation. |
+| `provenance` | boolean | `true` | Record SLSA build provenance with GitHub Artifact Attestations. |
+| `trivy` | boolean | `true` | Scan the built image with Trivy and upload SARIF. |
+| `trivy-severity` | string | `CRITICAL,HIGH` | Severities Trivy reports. |
+| `trivy-exit-code` | string | `1` | Trivy exit code when findings exist. "1" (the default) makes findings fail the job; "0" reports only. |
+| `trivy-ignore-unfixed` | boolean | `true` | Skip advisories that have no fix in the distribution, so they do not block the gate. |
+| `trivyignores` | string | empty | Path to the caller's .trivyignore file, relative to the repository. Empty means none. Every entry needs a reason and a review date. |
+| `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
+| `allowed-endpoints` | string | `api.doppler.com:443 api.github.com:443 auth.docker.io:443 check.trivy.dev:443 deb.debian.org:80 files.pythonhosted.org:443 fulcio.sigstore.dev:443 get.trivy.dev:443 ghcr.io:443 github.com:443 index.docker.io:443 mirror.gcr.io:443 pkg-containers.githubusercontent.com:443 production.cloudfront.docker.com:443 pypi.org:443 raw.githubusercontent.com:443 registry-1.docker.io:443 rekor.sigstore.dev:443 release-assets.githubusercontent.com:443 timestamp.sigstore.dev:443 tuf-repo-cdn.sigstore.dev:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is every endpoint this workflow's jobs reached in audit mode across the calling repositories; the runner's own infrastructure needs no entry. Wildcards are not supported and a newline-separated list matches nothing. |
+| `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches, such as an apt repository its Dockerfile adds. Same format. |
+| `doppler-project` | string | empty | Doppler project slug. |
+| `doppler-config` | string | empty | Doppler config slug holding CI secrets. |
+| `doppler-identity-id` | string | empty | Doppler Service Account Identity UUID for OIDC. |
+| `doppler-trusted-refs-only` | boolean | `true` | Fetch CI secrets only on the default branch, a tag or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
+| `timeout-minutes` | number | `60` | Job timeout. Multi-arch builds that compile native code need a generous one. |
+
+**Secrets** a caller may pass, by name:
+
+| Secret | Required | Meaning |
+|---|---|---|
+| `DOPPLER_TOKEN` | no | Doppler Service Token fallback when OIDC is not configured. |
+
+**Outputs** a caller job can read:
+
+| Output | Meaning |
+|---|---|
+| `digest` | Digest of the published image index (empty when not pushed). |
+| `image` | The GHCR image reference by digest (empty when not pushed). |
+
+## What it refuses to do
+
+It never pushes, signs or attests from a pull request, never reads the Actions cache while building a release, and never ships an
+image that runs as root unless the caller turns the check off.

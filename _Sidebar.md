@@ -1,29 +1,54 @@
-**[Home](Home)**
+**GYST**
 
-**Understand it**
-* [Learning Path](Learning-Path)
-* [Concepts and Glossary](Concepts-and-Glossary)
-* [Architecture Overview](Architecture-Overview)
-* [Design Rules and Why](Design-Rules-and-Why)
+- [Home](Home)
+- [Why GYST exists](Why-GYST-exists)
+- [Getting started](Getting-started)
+- [Design rules](Design-rules)
+- [Secrets: Doppler and OIDC](Secrets-Doppler-and-OIDC)
+- [Security scanning explained](Security-scanning-explained)
+- [The baseline and the weekly audit](Baseline-and-the-weekly-audit)
+- [Releases and supply chain](Releases-and-supply-chain)
+- [Keeping a project board current](Keeping-a-project-board-current)
+- [Adopting GYST in your own project](Adopting-GYST-in-your-own-project)
+- [Glossary](Glossary)
+- [Roadmap](Roadmap)
 
-**Use it**
-* [Calling the Workflows](Calling-the-Workflows)
-* [Workflow Catalog](Workflow-Catalog)
-  * [CI Workflows](CI-Workflows)
-  * [Release Workflows](Release-Workflows)
-  * [Security Workflow](Security-Workflow)
-  * [Automation Workflows](Automation-Workflows)
-* [Secrets and Doppler](Secrets-and-Doppler)
-* [Egress Control](Egress-Control)
-* [Repository Baseline](Repository-Baseline)
-* [Adopting a Repository](Adopting-a-Repository)
+**Learn and contribute**
 
-**Change it**
-* [Testing and the Contract](Testing-and-the-Contract)
-* [Contributing and Developing](Contributing-and-Developing)
-* [Maintaining This Wiki](Maintaining-This-Wiki)
+- [Learning path](Learning-path)
+- [Which workflow do I need?](Which-workflow-do-I-need)
+- [Repository map](Repository-map)
+- [Egress control](Egress-control)
+- [Troubleshooting](Troubleshooting)
+- [Lessons learned](Lessons-learned)
+- [Testing and the contract](Testing-and-the-contract)
+- [Contributing and developing](Contributing-and-developing)
+- [Maintaining this wiki](Maintaining-this-wiki)
+- [FAQ](FAQ)
 
-**When things go wrong**
-* [Troubleshooting](Troubleshooting)
-* [Lessons Learned](Lessons-Learned)
-* [FAQ](FAQ)
+**CI**
+
+- [python-ci](Workflow-python-ci)
+- [bash-ci](Workflow-bash-ci)
+- [tofu-ci](Workflow-tofu-ci)
+- [arduino-ci](Workflow-arduino-ci)
+- [python-fuzz](Workflow-python-fuzz)
+
+**Security**
+
+- [security](Workflow-security)
+- [dependabot-auto-merge](Workflow-dependabot-auto-merge)
+
+**Release**
+
+- [container-release](Workflow-container-release)
+- [python-docker-release](Workflow-python-docker-release)
+- [python-package-release](Workflow-python-package-release)
+- [artifact-release](Workflow-artifact-release)
+- [verify-published](Workflow-verify-published)
+
+**Docs and project**
+
+- [docs-pages](Workflow-docs-pages)
+- [wiki-publish](Workflow-wiki-publish)
+- [project-sync](Workflow-project-sync)

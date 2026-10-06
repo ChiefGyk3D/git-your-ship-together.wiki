@@ -1,0 +1,127 @@
+# security
+
+**What it does.** The repository's security scans in one workflow: CodeQL (the `actions` language included by default),
+gitleaks over the full history, a dependency audit, dependency review on pull requests, Semgrep, optional Snyk Code and Snyk
+Open Source, and optional OpenSSF Scorecard. Results land in the Security tab as SARIF. What each scan catches, where it
+reports and how to dismiss a finding honestly is on [Security scanning explained](Security-scanning-explained); this
+page is the reference for calling it.
+
+**Why it exists.** The threat is a secret or a compromise leaving a CI job, and the ways in differ, so there is one scan per
+class. Only one job is Python-shaped, and only by default: the dependency audit runs pip-audit when
+`pip-audit-requirements` names a file and whatever `audit-command` names otherwise. A shell-only repository therefore calls
+it with `codeql-languages: actions` and `pip-audit-requirements: ""` and changes nothing else.
+
+## Jobs and trust boundaries
+
+| Job | Holds | Runs on |
+|---|---|---|
+| CodeQL | `contents: read`, `security-events: write` | Every event |
+| Secret scan (gitleaks) | `contents: read`, `security-events: write` | Every event. No `id-token`, no Doppler, no secret |
+| Dependency audit | `contents: read` | Every event |
+| Dependency review | `contents: read`, `pull-requests: write` | Pull requests only |
+| Semgrep | `contents: read`, `security-events: write` | Every event, with its own egress policy and list |
+| Snyk | `contents: read`, `security-events: write`, `id-token: write` | Never on a pull request; the weekly schedule and manual runs by default |
+| Scorecard | `contents: read`, `security-events: write`, `id-token: write` | The default branch (push or schedule) only |
+
+Snyk and Scorecard are the only jobs with an OIDC grant, and neither runs on a pull request. gitleaks lost its `id-token`
+and its Doppler fetch in issue #90: the licence-gated action was replaced with the MIT binary, pinned by sha256 and checked
+with `sha256sum -c` before extraction, and a canary step plants an AWS-shaped key in a scratch repository and fails the job
+unless the same invocation exits 1 on it. A `.gitleaks.toml` at the repository root is honoured.
+
+## A minimal caller
+
+```yaml
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'   # weekly, so new advisories surface between commits
+  workflow_dispatch:
+
+jobs:
+  security:
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/security.yml@<sha> # vX.Y.Z
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: write
+      id-token: write
+    secrets:
+      DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+    with:
+      snyk: true
+      scorecard: true
+      egress-policy: block
+      doppler-project: ci
+      doppler-config: ci
+      doppler-identity-id: ${{ vars.DOPPLER_IDENTITY_ID }}
+```
+
+## Behaviour from measured trouble
+
+- **Snyk and the free plan.** It meters tests per month across the account. Ten repositories on `push` spent a month's Snyk
+  Code tests on 2026-10-04 (34 runs), so `snyk-on` defaults to `schedule`. Findings do not fail the job; Snyk failing to run
+  does.
+- **Snyk's pip resolver refuses a universal lock.** A `uv pip compile --universal` lock always has lines pip skips (markers
+  for other Pythons), and Snyk exits 2 with "Missing required packages". `--skip-unresolved=true` changed nothing, measured on
+  four repositories on 2026-10-03. The workflow therefore scans a `pip freeze` of the environment the lock installed. A
+  repository with no lock names its install in `snyk-install-command`.
+- **Semgrep for shell.** No `p/bash` or `p/shell` registry pack exists (the earlier default 404'd, issue #66), so shell-only
+  repositories use `p/github-actions` and `p/secrets`, and [bash-ci](Workflow-bash-ci)'s ShellCheck covers the shell.
+- **Semgrep suppression** is partly unsettled (issue #83); see the scanning page.
+- **The Actions allow-list** needs subdirectory forms for `github/codeql-action/init` and `snyk/actions/setup`; see
+  [The baseline and the weekly audit](Baseline-and-the-weekly-audit).
+- **Scorecard findings** are filed as issues weekly; one open item (#87) is a `pip install` in this workflow not yet
+  pinned by hash.
+
+**Inputs** (36), read from `security.yml`:
+
+| Input | Type | Default | Meaning |
+|---|---|---|---|
+| `codeql` | boolean | `true` | Run CodeQL. |
+| `codeql-languages` | string | `python,actions` | CodeQL languages, comma-separated. `actions` scans the workflow files themselves and fits every repository; a repository with no Python passes `actions` alone, since CodeQL fails on a language with no source. |
+| `codeql-queries` | string | `security-extended` | CodeQL query suite. |
+| `codeql-config` | string | empty | Inline CodeQL configuration (YAML), for example paths-ignore. |
+| `gitleaks` | boolean | `true` | Run gitleaks over the full history. |
+| `gitleaks-version` | string | `8.30.1` | gitleaks release to download (gitleaks/gitleaks), without the `v`. Changing it means changing `gitleaks-sha256`. |
+| `gitleaks-sha256` | string | `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb` | SHA-256 of the gitleaks linux_x64 tarball for that version. |
+| `pip-audit-requirements` | string | `requirements.txt` | Requirements file audited by pip-audit; empty skips that step. With `audit-command` empty too, the job is skipped. |
+| `pip-audit-continue-on-error` | boolean | `false` | Report advisories without failing the job. A migration aid, not a resting state. |
+| `pip-audit-extra-args` | string | empty | Extra pip-audit arguments, e.g. `--ignore-vuln PYSEC-2026-3740` for an advisory with no fix yet. Name the reason in the caller. |
+| `audit-install-command` | string | empty | Shell run before `audit-command`, e.g. `npm ci --ignore-scripts` or `cargo install cargo-audit`; empty installs nothing. Python is available. |
+| `audit-command` | string | empty | A dependency audit that is not pip-shaped, e.g. `npm audit --audit-level=high`, `govulncheck ./...`, `cargo audit`; empty runs none. Runs in the same job as pip-audit, after it. |
+| `audit-continue-on-error` | boolean | `false` | Report `audit-command` findings without failing the job. A migration aid, not a resting state. |
+| `dependency-review` | boolean | `true` | Run dependency-review on pull requests. |
+| `dependency-review-severity` | string | `moderate` | Fail the review at this severity or above. |
+| `dependency-review-deny-licenses` | string | `AGPL-3.0, GPL-3.0, GPL-2.0, LGPL-3.0, SSPL-1.0` | Comma-separated SPDX identifiers the review fails on when a pull request adds a dependency under one of them. Empty means no licence rule. A dependency whose licence cannot be detected is reported, not failed. |
+| `dependency-review-allow-ghsas` | string | empty | Comma-separated GitHub Advisory IDs the review may not fail on. Each one must have an entry in the shared repository's baseline/risk-register.yaml (the audit checks); an advisory with no fixed release is the usual case. |
+| `semgrep` | boolean | `true` | Run Semgrep over the repository and upload the SARIF. |
+| `semgrep-config` | string | empty | Space-separated Semgrep configs, each passed as `--config` (registry packs or repository paths). Empty selects `p/github-actions p/secrets`, adding `p/python` when tracked Python files exist. |
+| `semgrep-version` | string | `1.179.0` | Semgrep release installed with pip. |
+| `semgrep-continue-on-error` | boolean | `false` | Report findings without failing the job (they still reach the Security tab). A migration aid, not a resting state. |
+| `semgrep-egress-policy` | string | `block` | harden-runner egress policy for the Semgrep job only - `audit` logs outbound connections, `block` allows only `semgrep-allowed-endpoints` and `extra-allowed-endpoints`. |
+| `semgrep-allowed-endpoints` | string | `api.github.com:443 files.pythonhosted.org:443 github.com:443 pypi.org:443 semgrep.dev:443` | harden-runner allow-list for the Semgrep job in `block`, space-separated host:port entries. The default is the pip install of Semgrep, the rule registry, and the SARIF upload. Wildcards are not supported and a newline-separated list matches nothing. |
+| `snyk` | boolean | `false` | Run Snyk Code and Snyk Open Source. Needs SNYK_TOKEN in the Doppler config. |
+| `snyk-on` | string | `schedule` | When the Snyk job runs. `schedule` (default) runs it on the weekly schedule and on workflow_dispatch only; `push` also runs it on every push to the default branch and every tag. Snyk's free plan meters tests per month (one Snyk Code test and one Snyk Open Source test per run) across every repository on the account, and ten repositories on `push` used the month's Code tests in a day (measured 2026-10-04, 34 runs). Weekly across the same ten is about a tenth of that. Never on a pull request in either mode. |
+| `snyk-install-command` | string | empty | Shell that installs the project's dependencies for Snyk Open Source when `pip-audit-requirements` is empty, for a repository that declares them in `pyproject.toml` and keeps no lock (`pip install .`, `pip install .[all]`). Snyk then scans a freeze of the result, written over `pyproject.toml` in the checkout so the SARIF names the file that declares the dependencies. Empty with an empty `pip-audit-requirements` leaves Snyk's own discovery, which reads no PEP 621 `pyproject.toml` and ends in a "nothing to scan" warning. |
+| `scorecard` | boolean | `false` | Run OpenSSF Scorecard and publish the result. Runs only on the default branch (push or schedule). |
+| `python-version` | string | `3.13` | Python for pip-audit and Snyk. |
+| `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
+| `allowed-endpoints` | string | `api.deps.dev:443 api.doppler.com:443 api.github.com:443 api.osv.dev:443 api.scorecard.dev:443 api.securityscorecards.dev:443 api.snyk.io:443 app.snyk.io:443 codeload.github.com:443 deeproxy.snyk.io:443 downloads.snyk.io:443 files.pythonhosted.org:443 fulcio.sigstore.dev:443 github.com:443 oss-fuzz-build-logs.storage.googleapis.com:443 pypi.org:443 rekor.sigstore.dev:443 release-assets.githubusercontent.com:443 static.snyk.io:443 tuf-repo-cdn.sigstore.dev:443 uploads.github.com:443 www.bestpractices.dev:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is every endpoint this workflow's jobs reached in audit mode across the calling repositories; the runner's own infrastructure needs no entry. Wildcards are not supported and a newline-separated list matches nothing. |
+| `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches, such as an apt repository its Dockerfile adds. Same format. |
+| `doppler-project` | string | empty | Doppler project slug. |
+| `doppler-config` | string | empty | Doppler config slug holding CI secrets. |
+| `doppler-identity-id` | string | empty | Doppler Service Account Identity UUID for OIDC. |
+| `doppler-trusted-refs-only` | boolean | `true` | Fetch CI secrets only on the default branch, a tag or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
+| `timeout-minutes` | number | `30` | Per-job timeout. |
+
+**Secrets** a caller may pass, by name:
+
+| Secret | Required | Meaning |
+|---|---|---|
+| `DOPPLER_TOKEN` | no | Doppler Service Token fallback when OIDC is not configured. |
+
+## What it refuses to do
+
+It never runs a token-holding scan on a pull request, never fetches Doppler secrets on one (`doppler-trusted-refs-only` is on
+by default), and never turns a missing token into a pass: an expired Snyk token fails the job and names itself.
