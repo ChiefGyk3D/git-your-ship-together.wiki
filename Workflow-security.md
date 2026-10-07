@@ -78,13 +78,18 @@ jobs:
   repository with no lock names its install in `snyk-install-command`.
 - **Semgrep for shell.** No `p/bash` or `p/shell` registry pack exists (the earlier default 404'd, issue #66), so shell-only
   repositories use `p/github-actions` and `p/secrets`, and [bash-ci](Workflow-bash-ci)'s ShellCheck covers the shell.
+- **pip-audit and Semgrep are hash-locked.** Both install under `--require-hashes --no-deps --only-binary=:all:` from locks
+  carried inside the workflow (source: `.github/requirements/`, copied in by `scripts/tool_locks.py`), because Scorecard flags
+  an unhashed `pip install` (issue #87). The Semgrep version is therefore the lock's. `semgrep-version` is **deprecated and
+  will be removed**: empty or equal to the locked version is accepted, anything else fails the install step naming the locked
+  version. A Snyk `pip-audit-requirements` file with no hashes now fails rather than installing unchecked.
 - **Semgrep suppression** is partly unsettled (issue #83); see the scanning page.
 - **The Actions allow-list** needs subdirectory forms for `github/codeql-action/init` and `snyk/actions/setup`; see
   [The baseline and the weekly audit](Baseline-and-the-weekly-audit).
 - **Scorecard findings** are filed as issues weekly; one open item (#87) is a `pip install` in this workflow not yet
   pinned by hash.
 
-**Inputs** (36), read from `security.yml`:
+**Inputs** (37), read from `security.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -104,10 +109,11 @@ jobs:
 | `dependency-review` | boolean | `true` | Run dependency-review on pull requests. |
 | `dependency-review-severity` | string | `moderate` | Fail the review at this severity or above. |
 | `dependency-review-deny-licenses` | string | `AGPL-3.0, GPL-3.0, GPL-2.0, LGPL-3.0, SSPL-1.0` | Comma-separated SPDX identifiers the review fails on when a pull request adds a dependency under one of them. Empty means no licence rule. A dependency whose licence cannot be detected is reported, not failed. |
+| `dependency-review-allow-dependencies-licenses` | string | empty | Comma-separated package URLs (`pkg:pypi/semgrep`) the licence rule does not apply to. For a tool the repository runs but does not link or ship, such as a CLI under LGPL whose hash lock is a manifest the review reads. Empty exempts nothing. Licence only; advisories still fail the review. |
 | `dependency-review-allow-ghsas` | string | empty | Comma-separated GitHub Advisory IDs the review may not fail on. Each one must have an entry in the shared repository's baseline/risk-register.yaml (the audit checks); an advisory with no fixed release is the usual case. |
 | `semgrep` | boolean | `true` | Run Semgrep over the repository and upload the SARIF. |
 | `semgrep-config` | string | empty | Space-separated Semgrep configs, each passed as `--config` (registry packs or repository paths). Empty selects `p/github-actions p/secrets`, adding `p/python` when tracked Python files exist. |
-| `semgrep-version` | string | `1.179.0` | Semgrep release installed with pip. |
+| `semgrep-version` | string | empty | Deprecated, and will be removed. Semgrep is installed from a hash lock (`.github/requirements/semgrep.txt`), so the version is the lock's. Leave empty; a value that is not the locked version fails the install step. |
 | `semgrep-continue-on-error` | boolean | `false` | Report findings without failing the job (they still reach the Security tab). A migration aid, not a resting state. |
 | `semgrep-egress-policy` | string | `block` | harden-runner egress policy for the Semgrep job only - `audit` logs outbound connections, `block` allows only `semgrep-allowed-endpoints` and `extra-allowed-endpoints`. |
 | `semgrep-allowed-endpoints` | string | `api.github.com:443 files.pythonhosted.org:443 github.com:443 pypi.org:443 semgrep.dev:443` | harden-runner allow-list for the Semgrep job in `block`, space-separated host:port entries. The default is the pip install of Semgrep, the rule registry, and the SARIF upload. Wildcards are not supported and a newline-separated list matches nothing. |
