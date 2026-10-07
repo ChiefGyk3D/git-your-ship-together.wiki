@@ -37,6 +37,7 @@
 **Security**
 
 - [security](Workflow-security)
+- [dast](Workflow-dast)
 - [dependabot-auto-merge](Workflow-dependabot-auto-merge)
 
 **Release**
