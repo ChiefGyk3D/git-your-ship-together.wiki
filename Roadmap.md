@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.15.0 (2026-10-07), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- verify-published: post-release vulnerability rescans (Trivy) ([#130](https://github.com/ChiefGyk3D/git-your-ship-together/pull/130))
 - wiki: generate release facts from git so hand pages stop going stale ([#132](https://github.com/ChiefGyk3D/git-your-ship-together/pull/132))
 - dast.yml: send the signed-in probe in absolute-form so https targets verify (#129) ([#131](https://github.com/ChiefGyk3D/git-your-ship-together/pull/131))
 
