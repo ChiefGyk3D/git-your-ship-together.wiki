@@ -80,7 +80,7 @@ row, and a test checks that the example grants every permission the workflow dec
 | `coverage-threshold` | string | empty | Minimum total line coverage, a percentage such as `85`; the test job fails below it. Read from `coverage-file` (Cobertura XML, which coverage.py and pytest-cov write) on the leg that uploads it, so the test command must produce that file. Empty skips the check. |
 | `codecov` | boolean | `false` | Upload the coverage report to Codecov over GitHub OIDC; no Codecov token is stored anywhere. The repository must be enabled in the Codecov GitHub App. |
 | `lint-python-version` | string | `3.13` | Python used for the lint job. |
-| `lint-install-command` | string | `pip install ruff` | Shell that installs the linters. |
+| `lint-install-command` | string | `pip install "ruff==0.16.9"` | Shell that installs the linters. The default pins ruff: an unpinned install turned every caller's lint red on the day ruff 0.17.0 changed its default target version (2026-10-09). Move the pin here, deliberately, with a release. |
 | `lint-command` | string | `ruff check .` | Shell that lints. A non-zero exit fails the job unless `lint-continue-on-error` is set. |
 | `lint-continue-on-error` | boolean | `false` | Report lint failures without failing CI. A migration aid, not a resting state. |
 | `typecheck-install-command` | string | empty | Shell that installs the type checker and whatever it needs to resolve imports, e.g. `pip install mypy==2.4.0`; empty installs nothing. Runs on `lint-python-version`. |

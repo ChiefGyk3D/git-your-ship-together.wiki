@@ -20,10 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.19.0 (2026-10-09), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.20.0 (2026-10-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- python-package-release: publish to PyPI with direct steps, drop the composite action ([#145](https://github.com/ChiefGyk3D/git-your-ship-together/pull/145))
+- python-ci: pin ruff in the default lint install ([#146](https://github.com/ChiefGyk3D/git-your-ship-together/pull/146))
 
 ## Released
 
