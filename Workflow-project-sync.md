@@ -46,7 +46,7 @@ jobs:
 A caller whose identity cannot cover a pull-request subject sets `pull-request-events: false` (the job skips on that event) or drops the trigger.
 `app-id` is deprecated and accepted for one release; pass `client-id`. These were issues #91, #92 and #93, fixed in #103.
 
-**Inputs** (22), read from `project-sync.yml`:
+**Inputs** (23), read from `project-sync.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -63,6 +63,7 @@ A caller whose identity cannot cover a pull-request subject sets `pull-request-e
 | `dry-run` | boolean | `false` | Read the board and print every change instead of making it. Without a token, a dry run only says so and succeeds, which is how this repository's own CI exercises the workflow. |
 | `client-id` | string | empty | The Client ID of the GitHub App that holds the Projects permission, from the App's settings page. An identifier, not a secret; callers pass the repository variable `PROJECTS_APP_CLIENT_ID`. Set this one or `app-id`. |
 | `app-id` | string | empty | Deprecated, accepted for one release. The numeric id of the same App; actions/create-github-app-token has deprecated it in favour of `client-id`, and a run that passes it prints that warning. Used only when `client-id` is empty. |
+| `app-owner` | string | empty | The account whose installation of the App mints the token, when the board belongs to a different account than the calling repository (a public repository on a personal account, a board in an organization). Empty, or the repository's own owner, keeps today's token scoped to this repository. Another account's installation gives a token with no repository list that holds only organization Projects write, and the repository must be public - an organization token cannot read a private repository on another account, so the run refuses one (visibility read from the API) before minting. A GitHub login; no new permission. |
 | `pull-request-events` | boolean | `true` | Act on `pull_request_target` events. `false` makes a run started by that event skip the whole job, so a caller that keeps the trigger without an identity that covers a pull-request subject stays green instead of red; `issues`, `schedule` and `workflow_dispatch` runs are unaffected. See the README. |
 | `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
 | `allowed-endpoints` | string | `api.doppler.com:443 api.github.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. Doppler and the GitHub API are all this job reaches. |
