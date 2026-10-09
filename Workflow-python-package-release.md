@@ -53,7 +53,7 @@ repository, the **caller's** workflow file name (not this one's) and the environ
 
 The workflow outputs `version`. SBOMs are not attached yet; see issue #99 on [Releases and supply chain](Releases-and-supply-chain).
 
-**Inputs** (21), read from `python-package-release.yml`:
+**Inputs** (22), read from `python-package-release.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -76,6 +76,7 @@ The workflow outputs `version`. SBOMs are not attached yet; see issue #99 on [Re
 | `attest` | boolean | `true` | Record SLSA build provenance for every distribution file through GitHub's attestation API. |
 | `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
 | `allowed-endpoints` | string | `api.github.com:443 files.pythonhosted.org:443 fulcio.sigstore.dev:443 github.com:443 pypi.org:443 rekor.sigstore.dev:443 release-assets.githubusercontent.com:443 timestamp.sigstore.dev:443 tuf-repo-cdn.sigstore.dev:443 upload.pypi.org:443 uploads.github.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The build hosts were measured by running the build in block mode here; the publishing hosts are PyPI's and Sigstore's documented ones. Wildcards are not supported and a newline-separated list matches nothing. |
+| `publish-allowed-endpoints` | string | `ghcr.io:443 pkg-containers.githubusercontent.com:443` | Appended to `allowed-endpoints` for the PyPI publish job only. pypa/gh-action-pypi-publish is a Docker action - the runner pulls ghcr.io/pypa/gh-action-pypi-publish before it runs, and the layers come from pkg-containers.githubusercontent.com. Under `block` that pull was refused (hypeman v0.3.1, connection refused). No other job pulls an image. Same format. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches. Same format. |
 | `timeout-minutes` | number | `20` | Per-job timeout. |
 
