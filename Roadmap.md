@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.21.0 (2026-10-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- project-sync: a repositories input, and safo v0.1.1 ([#149](https://github.com/ChiefGyk3D/git-your-ship-together/pull/149))
 - wiki: move v1.18.0 to v1.21.0 into dated Roadmap blocks ([#147](https://github.com/ChiefGyk3D/git-your-ship-together/pull/147))
 
 ## Released
