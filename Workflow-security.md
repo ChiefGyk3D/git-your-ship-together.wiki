@@ -89,7 +89,7 @@ jobs:
 - **Scorecard findings** are filed as issues weekly; one open item (#87) is a `pip install` in this workflow not yet
   pinned by hash.
 
-**Inputs** (37), read from `security.yml`:
+**Inputs** (38), read from `security.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -100,6 +100,7 @@ jobs:
 | `gitleaks` | boolean | `true` | Run gitleaks over the full history. |
 | `gitleaks-version` | string | `8.30.1` | gitleaks release to download (gitleaks/gitleaks), without the `v`. Changing it means changing `gitleaks-sha256`. |
 | `gitleaks-sha256` | string | `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb` | SHA-256 of the gitleaks linux_x64 tarball for that version. |
+| `gitleaks-upload-sarif` | boolean | `true` | Upload the gitleaks SARIF to code scanning. Turn it off on a private repository without GitHub Advanced Security, where code scanning is unavailable and the upload fails the job; the scan still runs and still fails on a finding. |
 | `pip-audit-requirements` | string | `requirements.txt` | Requirements file audited by pip-audit; empty skips that step. With `audit-command` empty too, the job is skipped. |
 | `pip-audit-continue-on-error` | boolean | `false` | Report advisories without failing the job. A migration aid, not a resting state. |
 | `pip-audit-extra-args` | string | empty | Extra pip-audit arguments, e.g. `--ignore-vuln PYSEC-2026-3740` for an advisory with no fix yet. Name the reason in the caller. |
