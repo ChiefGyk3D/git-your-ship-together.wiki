@@ -20,10 +20,11 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.23.0 (2026-10-10), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.24.0 (2026-10-12), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- tofu-ci: opt-in `tofu test` and `opa test` legs ([#151](https://github.com/ChiefGyk3D/git-your-ship-together/pull/151))
+- baseline: add ChiefGyk3D/quectel-usbnet ([#155](https://github.com/ChiefGyk3D/git-your-ship-together/pull/155))
+- build(deps-dev): bump ruff from 0.16.9 to 0.16.10 ([#152](https://github.com/ChiefGyk3D/git-your-ship-together/pull/152))
 
 ## Released
 
