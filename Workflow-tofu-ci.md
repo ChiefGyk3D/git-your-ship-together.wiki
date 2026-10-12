@@ -1,19 +1,24 @@
 # tofu-ci
 
 **What it does.** CI for infrastructure as code (OpenTofu or Terraform): `fmt -check`, `validate` with no backend, tflint and a
-Trivy configuration scan on every push and pull request, none of which needs a cloud credential; a **plan** on the default
-branch only, with credentials through the Doppler gate; the same **`CI green`** gate. **Nothing applies, ever.**
+Trivy configuration scan on every push and pull request, none of which needs a cloud credential; two opt-in legs that need none
+either, **`tofu test`** for tests that mock their providers and **`opa test`** for Rego policies kept beside the configuration;
+a **plan** on the default branch only, with credentials through the Doppler gate; the same **`CI green`** gate. **Nothing
+applies, ever.**
 
 **Why it exists.** A repository with Terraform wants the checks that need no credential on every pull request and the one that
 needs a credential on a trusted ref only. The first consumer's modules use the AWS provider and an `aws_region` data source,
 so `plan` cannot run on a pull request even with no state; that measurement rewrote the roadmap item from "plan on pull
-requests" to this shape.
+requests" to this shape. The second consumer, Clouds-Against-Humanity, carried its own `tofu test` loop and needed a place to
+test a Spacelift push policy; both are the same job in every repository with tests or policies, so they live here now.
 
 ## Jobs and trust boundaries
 
 | Job | Holds | Notes |
 |---|---|---|
 | `fmt`, `validate`, `tflint`, `trivy`, `workflow-lint` | `contents: read` | No credential. OpenTofu and tflint are downloaded at a pinned version and sha256 |
+| `test` (with `test: true`) | `contents: read` | `init -backend=false`, then `tofu test`, in each directory. No credential, so a test that reaches a real provider fails here; that is what `mock_provider` is for |
+| `policy` (with `policy-directories`) | `contents: read` | `opa fmt --list --fail`, `opa check --strict` and `opa test` in each policy directory. OPA is downloaded at a pinned version and sha256 |
 | `plan` | `contents: read`, `id-token: write` | Runs only on a push to the default branch, a tag or a schedule; fetches the Doppler config's secrets into the environment and runs `plan-command`. The one place in this workflow a secret exists |
 | `ci-green` | none | Needs all of the above |
 
@@ -30,6 +35,8 @@ jobs:
       DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}   # optional fallback; unset means OIDC only
     with:
       directories: infra/terraform/examples/ecs-fargate
+      test: true                      # only when the tests use mock_provider
+      policy-directories: policies    # Rego plus its _test.rego files
       plan-command: |
         cd infra/terraform/examples/ecs-fargate
         tofu init -input=false && tofu plan -input=false
@@ -45,7 +52,7 @@ cloud API your plan reaches goes in `extra-allowed-endpoints`. A plan that needs
 config (or your own) holds a read-only role for it; the maintainer's first consumer still needed that role in Doppler
 before `plan-command` was set.
 
-**Inputs** (21), read from `tofu-ci.yml`:
+**Inputs** (25), read from `tofu-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -56,6 +63,10 @@ before `plan-command` was set.
 | `tflint` | boolean | `true` | Run tflint over every directory. |
 | `tflint-version` | string | `0.64.0` | tflint release to download (terraform-linters/tflint), without the `v`. |
 | `tflint-sha256` | string | `cca9d13e2e1d7a2c627af60ff899a3c9b74212899416aeb96ec764d2ef954537` | SHA-256 of the tflint linux_amd64 zip for that version. |
+| `test` | boolean | `false` | Run `tofu test` (or `terraform test`) in every directory, after `init -backend=false`. Off by default because a test file that reaches a real provider would need a credential this job never has; turn it on when the tests use mocked providers. |
+| `policy-directories` | string | empty | Space-separated directories of Rego policies (Spacelift, Conftest, OPA) with their `_test.rego` files, relative to the repository root. Each gets `opa fmt`, `opa check --strict` and `opa test`; empty skips the job. |
+| `opa-version` | string | `1.21.0` | OPA release to download (open-policy-agent/opa), without the `v`. |
+| `opa-sha256` | string | `5eef70644868bb04d0556bcc795ee42f2ab379e73f51d1bfa30f83e1305bc9b9` | SHA-256 of the OPA linux_amd64_static binary for that version. |
 | `trivy` | boolean | `true` | Run Trivy's configuration scan over the repository. |
 | `trivy-severity` | string | `CRITICAL,HIGH` | Severities the configuration scan reports. |
 | `trivy-exit-code` | string | `1` | Exit code when the scan finds something; `1` fails the job, `0` reports only. A migration aid, not a resting state. |
@@ -80,3 +91,5 @@ before `plan-command` was set.
 ## What it refuses to do
 
 It never applies, never plans on a pull request, and never lets a pull request's code run beside the plan's credentials.
+`test` is off by default for the same reason: switching it on is the caller saying its tests need nothing the job does not
+have.

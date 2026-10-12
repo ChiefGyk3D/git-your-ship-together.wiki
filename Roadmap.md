@@ -20,10 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.22.0 (2026-10-10), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.23.0 (2026-10-10), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- security: a gitleaks-upload-sarif input for private repos without code scanning ([#150](https://github.com/ChiefGyk3D/git-your-ship-together/pull/150))
+- tofu-ci: opt-in `tofu test` and `opa test` legs ([#151](https://github.com/ChiefGyk3D/git-your-ship-together/pull/151))
 
 ## Released
 

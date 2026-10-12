@@ -59,7 +59,7 @@ publish).
 |---|---|---|
 | `python-ci.yml` | [CI](Which-workflow-do-I-need) | Lint, type check, test matrix, coverage, smoke test, container build, `CI green` |
 | `bash-ci.yml` | [CI](Which-workflow-do-I-need) | shellcheck, shfmt, tests, config lint, `CI green` |
-| `tofu-ci.yml` | [CI](Which-workflow-do-I-need) | fmt, validate, tflint, Trivy config scan, plan on default branch |
+| `tofu-ci.yml` | [CI](Which-workflow-do-I-need) | fmt, validate, tflint, Trivy config scan, opt-in `tofu test` and `opa test`, plan on default branch |
 | `arduino-ci.yml` | [CI](Which-workflow-do-I-need) | Compile every sketch with pinned cores, host tests |
 | `python-fuzz.yml` | [CI](Which-workflow-do-I-need) | Atheris fuzzing for a fixed time per target |
 | `container-release.yml` | [Release](Which-workflow-do-I-need) | Build, test, scan, push multi-arch, sign, SBOM, provenance |
