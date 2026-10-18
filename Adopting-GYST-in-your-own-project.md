@@ -78,7 +78,7 @@ result. The pattern is the same one Hammunition uses; copy it for your own docs.
 
 ## Licence
 
-MIT. See [`LICENSE`](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/LICENSE).
+Apache-2.0. See [`LICENSE`](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/LICENSE) and [`NOTICE`](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/NOTICE).
 
 ## What this refuses to do
 

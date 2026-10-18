@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.24.0 (2026-10-12), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Relicense from MIT to Apache-2.0 ([#156](https://github.com/ChiefGyk3D/git-your-ship-together/pull/156))
 - baseline: add ChiefGyk3D/quectel-usbnet ([#155](https://github.com/ChiefGyk3D/git-your-ship-together/pull/155))
 - build(deps-dev): bump ruff from 0.16.9 to 0.16.10 ([#152](https://github.com/ChiefGyk3D/git-your-ship-together/pull/152))
 
