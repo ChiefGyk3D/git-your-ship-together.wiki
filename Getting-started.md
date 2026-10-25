@@ -36,7 +36,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/python-ci.yml@b9db99287236b19f0249f83b54acc5cc41126e42 # v1.25.0
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/python-ci.yml@6f40107c2e05483f485452991e422f7f63886000 # v1.25.1
     permissions:
       contents: read
       id-token: write       # the coverage job asks for it; see the note below
@@ -48,7 +48,7 @@ jobs:
 
 Three things to notice.
 
-- **`@<sha> # v1.25.0`** is a **pin**: the exact commit of GYST that runs,
+- **`@<sha> # v1.25.1`** is a **pin**: the exact commit of GYST that runs,
   with the version beside it for humans. A tag can be moved, a commit cannot.
   Dependabot opens a pull request to move the pin when a new version is tagged.
 - **`with:`** holds inputs. Every workflow page lists every input, its default

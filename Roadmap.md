@@ -20,10 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.25.0 (2026-10-25), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.25.1 (2026-10-25), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- fix(ci): run the egress canary only on Linux runners (#196) ([#197](https://github.com/ChiefGyk3D/git-your-ship-together/pull/197))
+- chore(deps): consolidate the open Dependabot bumps (#159, #190, #195) ([#199](https://github.com/ChiefGyk3D/git-your-ship-together/pull/199))
 
 ## Released
 
