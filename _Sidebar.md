@@ -54,3 +54,4 @@
 - [wiki-publish](Workflow-wiki-publish)
 - [project-sync](Workflow-project-sync)
 - [threat-model](Workflow-threat-model)
+- [lory-audit](Workflow-lory-audit)
