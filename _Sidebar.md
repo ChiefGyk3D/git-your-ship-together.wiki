@@ -53,3 +53,4 @@
 - [docs-pages](Workflow-docs-pages)
 - [wiki-publish](Workflow-wiki-publish)
 - [project-sync](Workflow-project-sync)
+- [threat-model](Workflow-threat-model)

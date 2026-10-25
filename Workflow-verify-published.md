@@ -101,7 +101,7 @@ and exit codes, and the `rescan-live` CI job runs the real pinned Trivy over an 
 known critical advisories: the step goes red, naming them, and goes green again once they are all accepted.
 The `fixture rescan` job calls the workflow itself, in block mode, over this repository's published image.
 
-**Inputs** (22), read from `verify-published.yml`:
+**Inputs** (23), read from `verify-published.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -123,7 +123,8 @@ The `fixture rescan` job calls the workflow itself, in block mode, over this rep
 | `trivy-version` | string | `0.75.0` | Trivy release to download (aquasecurity/trivy), without the `v`; the one Trivy pin in this workflow. Changing it means changing `trivy-sha256`. To bump - `gh release download v<new> -R aquasecurity/trivy -p 'trivy_<new>_Linux-64bit.tar.gz' -p 'trivy_<new>_checksums.txt'`, `sha256sum` the archive and compare the line in the checksums file. |
 | `trivy-sha256` | string | `c6e65abddb348e25f10549df887045629cf28cc72453cd1c63acb717316b3f3f` | sha256 of `trivy_<trivy-version>_Linux-64bit.tar.gz`. The download is refused when it does not match. |
 | `platforms` | string | `linux/amd64,linux/arm64` | Comma-separated platforms to pull and test. A platform that differs from the runner's runs under QEMU. |
-| `egress-policy` | string | `block` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
+| `egress-policy` | string | `block` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
+| `egress-policy-secretless` | string | `audit` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `audit` while security exception EX-0001 is active (GitHub-hosted runners in westus2 break harden-runner `block`; expires 2026-11-07 or when step-security/harden-runner#708 is fixed; see docs/security/exceptions/). Every job still has the default read-only job token. Set `block` to opt back in. Any other job follows `egress-policy`. Any other value fails the job. |
 | `allowed-endpoints` | string | `api.github.com:443 auth.docker.io:443 fulcio.sigstore.dev:443 ghcr.io:443 github.com:443 index.docker.io:443 mirror.gcr.io:443 pkg-containers.githubusercontent.com:443 production.cloudfront.docker.com:443 raw.githubusercontent.com:443 registry-1.docker.io:443 rekor.sigstore.dev:443 release-assets.githubusercontent.com:443 timestamp.sigstore.dev:443 tmaproduction.blob.core.windows.net:443 tuf-repo-cdn.sigstore.dev:443` | harden-runner allow-list for `block`, space-separated host:port entries. Wildcards are not supported and a newline-separated list matches nothing. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this image or test command reaches. Same format. |
 | `timeout-minutes` | number | `20` | Job timeout. Pulling and running an emulated platform is slow. |

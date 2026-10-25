@@ -47,7 +47,7 @@ The default egress list has not been measured against a caller, which is why the
 | `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
 | `allowed-endpoints` | string | `api.github.com:443 files.pythonhosted.org:443 github.com:443 pypi.org:443` | harden-runner allow-list for `block`, space-separated host:port entries. Wildcards are not supported and a newline-separated list matches nothing. The runner's own infrastructure needs no entry; a build that fetches fonts or plugins needs its hosts in `extra-allowed-endpoints`. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches. Same format. |
-| `timeout-minutes` | number | `30` | Per-job timeout. |
+| `timeout-minutes` | number | `10` | Per-job timeout. |
 
 ## What it refuses to do
 

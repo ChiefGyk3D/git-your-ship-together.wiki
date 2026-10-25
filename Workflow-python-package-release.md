@@ -88,7 +88,7 @@ repository, the file name of the workflow that holds the `publish-pypi` job and 
 
 The workflow outputs `version`. SBOMs are not attached yet; see issue #99 on [Releases and supply chain](Releases-and-supply-chain).
 
-**Inputs** (21), read from `python-package-release.yml`:
+**Inputs** (22), read from `python-package-release.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -109,7 +109,8 @@ The workflow outputs `version`. SBOMs are not attached yet; see issue #99 on [Re
 | `syft-version` | string | `1.54.0` | syft release to download (anchore/syft), without the `v`; the one syft pin in this repository. Changing it means changing `syft-sha256`. To bump - `gh release download v<new> -R anchore/syft -p '*_linux_amd64.tar.gz'`, `sha256sum` it and compare the line in the release's own `*_checksums.txt`. |
 | `syft-sha256` | string | `54a87372498168b2d033e876fd41fa4e8035b872699e525a57046e1f2f09c860` | SHA-256 of the syft linux_amd64 tarball for that version. |
 | `attest` | boolean | `true` | Record SLSA build provenance for every distribution file through GitHub's attestation API. |
-| `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
+| `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
+| `egress-policy-secretless` | string | `audit` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `audit` while security exception EX-0001 is active (GitHub-hosted runners in westus2 break harden-runner `block`; expires 2026-11-07 or when step-security/harden-runner#708 is fixed; see docs/security/exceptions/). Every job still has the default read-only job token. Set `block` to opt back in. Any other job follows `egress-policy`. Any other value fails the job. |
 | `allowed-endpoints` | string | `api.github.com:443 files.pythonhosted.org:443 fulcio.sigstore.dev:443 github.com:443 pypi.org:443 rekor.sigstore.dev:443 release-assets.githubusercontent.com:443 timestamp.sigstore.dev:443 tuf-repo-cdn.sigstore.dev:443 upload.pypi.org:443 uploads.github.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The build hosts were measured by running the build in block mode here; the release job's hosts are GitHub's and Sigstore's documented ones. Wildcards are not supported and a newline-separated list matches nothing. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches. Same format. |
 | `timeout-minutes` | number | `20` | Per-job timeout. |

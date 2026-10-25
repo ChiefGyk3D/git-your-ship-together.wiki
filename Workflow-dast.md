@@ -246,7 +246,7 @@ And the pages behind the login, signed in as a throwaway user of the same servic
       sarif-category: zap-signed-in
 ```
 
-**Inputs** (24), read from `dast.yml`:
+**Inputs** (25), read from `dast.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -270,7 +270,8 @@ And the pages behind the login, signed in as a throwaway user of the same servic
 | `upload-sarif` | boolean | `true` | Upload the findings to the Security tab under `sarif-category`. Needs the caller to grant the `security-events` write permission, and code scanning to be available (a private repository needs GitHub Advanced Security). Never on a pull request from a fork, whose token cannot write. |
 | `sarif-category` | string | `zap` | Code scanning category of the upload. Alerts from an earlier upload under the same category that the new one lacks are closed, so two scans in one repository (a `full` of the pages and an `api` of the API) need two categories, or each run closes the other's alerts. |
 | `artifact-name` | string | `zap-reports` | Name of the artifact holding the HTML, Markdown, JSON and SARIF reports. Artifact names are unique per run, so a caller that runs this workflow twice in one workflow run names them apart. |
-| `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints` and `extra-allowed-endpoints`. |
+| `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints` and `extra-allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
+| `egress-policy-secretless` | string | `audit` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `audit` while security exception EX-0001 is active (GitHub-hosted runners in westus2 break harden-runner `block`; expires 2026-11-07 or when step-security/harden-runner#708 is fixed; see docs/security/exceptions/). Every job still has the default read-only job token. Set `block` to opt back in. Any other job follows `egress-policy`. Any other value fails the job. |
 | `allowed-endpoints` | string | `api.github.com:443 ghcr.io:443 github.com:443 pkg-containers.githubusercontent.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is the ZAP image pull (GHCR) and GitHub; ZAP itself reaches nothing. A host the service or its install command reaches goes in `extra-allowed-endpoints`. Wildcards are not supported and a newline-separated list matches nothing. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches, such as the package index its install command uses. Same format. |
 | `timeout-minutes` | number | `20` | Timeout of the scan job, which covers the install, the service start and the scan. |

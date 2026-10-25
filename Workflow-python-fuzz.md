@@ -71,7 +71,7 @@ jobs:
       install-command: pip install -e ".[parse]"   # only when the default is not enough
 ```
 
-**Inputs** (12), read from `python-fuzz.yml`:
+**Inputs** (13), read from `python-fuzz.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -83,7 +83,8 @@ jobs:
 | `max-len` | number | `4096` | Longest input libFuzzer generates, in bytes (-max_len). |
 | `install-command` | string | `pip install -e .` | Shell that installs the project under test, run before Atheris is installed. Callers that need extras override it, e.g. `pip install -e ".[parse]"`. |
 | `runner` | string | `ubuntu-24.04` | Runner label. Must be x86_64 Linux; Atheris publishes no aarch64 wheel and no sdist. |
-| `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints` and `extra-allowed-endpoints`. |
+| `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints` and `extra-allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
+| `egress-policy-secretless` | string | `audit` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `audit` while security exception EX-0001 is active (GitHub-hosted runners in westus2 break harden-runner `block`; expires 2026-11-07 or when step-security/harden-runner#708 is fixed; see docs/security/exceptions/). Every job still has the default read-only job token. Set `block` to opt back in. Any other job follows `egress-policy`. Any other value fails the job. |
 | `allowed-endpoints` | string | `api.github.com:443 files.pythonhosted.org:443 github.com:443 objects.githubusercontent.com:443 pypi.org:443 release-assets.githubusercontent.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is every endpoint this workflow reaches; the runner's own infrastructure needs no entry. Wildcards are not supported and a newline-separated list matches nothing. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches, such as a private index its install command uses. Same format. |
 | `timeout-minutes` | number | `30` | Job timeout. Raise it with `seconds-per-target` when a repository has many targets, since they run one after another. |

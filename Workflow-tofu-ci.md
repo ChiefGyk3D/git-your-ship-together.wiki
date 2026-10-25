@@ -52,7 +52,7 @@ cloud API your plan reaches goes in `extra-allowed-endpoints`. A plan that needs
 config (or your own) holds a read-only role for it; the maintainer's first consumer still needed that role in Doppler
 before `plan-command` was set.
 
-**Inputs** (25), read from `tofu-ci.yml`:
+**Inputs** (26), read from `tofu-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -73,14 +73,15 @@ before `plan-command` was set.
 | `plan-command` | string | empty | Shell that plans, e.g. `cd infra/live && tofu init -input=false && tofu plan -input=false`, run only on a push to the default branch with the Doppler config's secrets in the environment; empty skips the job. |
 | `workflow-lint` | boolean | `true` | Run actionlint and zizmor over the caller's own workflow files. Turn off on one caller job when another already runs it. |
 | `zizmor-persona` | string | `regular` | zizmor strictness - `regular`, `pedantic` or `auditor`. |
-| `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
+| `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
+| `egress-policy-secretless` | string | `audit` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `audit` while security exception EX-0001 is active (GitHub-hosted runners in westus2 break harden-runner `block`; expires 2026-11-07 or when step-security/harden-runner#708 is fixed; see docs/security/exceptions/). Every job still has the default read-only job token. Set `block` to opt back in. Any other job follows `egress-policy`. Any other value fails the job. |
 | `allowed-endpoints` | string | `api.doppler.com:443 api.github.com:443 check.trivy.dev:443 get.trivy.dev:443 ghcr.io:443 github.com:443 mirror.gcr.io:443 objects.githubusercontent.com:443 pkg-containers.githubusercontent.com:443 raw.githubusercontent.com:443 registry.npmjs.org:443 registry.opentofu.org:443 release-assets.githubusercontent.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is the tool downloads and Trivy's checks bundle; provider registries a real module reaches go in `extra-allowed-endpoints`. Wildcards are not supported and a newline-separated list matches nothing. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches, such as a provider registry or a cloud API the plan talks to. Same format. |
 | `doppler-project` | string | empty | Doppler project slug. |
 | `doppler-config` | string | empty | Doppler config slug holding the plan's credentials. |
 | `doppler-identity-id` | string | empty | Doppler Service Account Identity UUID for OIDC. |
 | `doppler-trusted-refs-only` | boolean | `true` | Fetch secrets only on the default branch, a tag or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
-| `timeout-minutes` | number | `20` | Per-job timeout. |
+| `timeout-minutes` | number | `16` | Per-job timeout. |
 
 **Secrets** a caller may pass, by name:
 
