@@ -56,7 +56,7 @@ A caller looks exactly like the one on the container-release page, with the old 
 | `doppler-project` | string | empty | Doppler project slug. |
 | `doppler-config` | string | empty | Doppler config slug holding CI secrets. |
 | `doppler-identity-id` | string | empty | Doppler Service Account Identity UUID for OIDC. |
-| `doppler-trusted-refs-only` | boolean | `true` | Fetch CI secrets only on the default branch, a tag or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
+| `doppler-trusted-refs-only` | boolean | `true` | Fetch CI secrets only on the default branch, a version tag (vN.N.N) or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
 | `timeout-minutes` | number | `60` | Job timeout. Multi-arch builds that compile native code need a generous one. |
 
 **Secrets** a caller may pass, by name:

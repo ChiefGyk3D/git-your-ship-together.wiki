@@ -72,7 +72,7 @@ A caller whose identity cannot cover a pull-request subject sets `pull-request-e
 | `doppler-project` | string | empty | Doppler project slug. |
 | `doppler-config` | string | empty | Doppler config slug holding the App private key. |
 | `doppler-identity-id` | string | empty | Doppler Service Account Identity UUID for OIDC. |
-| `doppler-trusted-refs-only` | boolean | `true` | Fetch the key only on the default branch, a tag or a schedule. A caller that triggers on `pull_request_target` sets this to `false`, because that event is never trusted by this rule yet runs the base branch's workflow and checks out nothing from the pull request; see the README. |
+| `doppler-trusted-refs-only` | boolean | `true` | Fetch the key only on the default branch, a version tag (vN.N.N) or a schedule. A caller that triggers on `pull_request_target` sets this to `false`, because that event is never trusted by this rule yet runs the base branch's workflow and checks out nothing from the pull request; see the README. |
 | `timeout-minutes` | number | `15` | Job timeout. |
 
 **Secrets** a caller may pass, by name:

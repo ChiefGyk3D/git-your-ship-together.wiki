@@ -23,6 +23,8 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.25.1 (2026-10-25), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- doppler decide step: trust only vMAJOR.MINOR.PATCH tags ([#218](https://github.com/ChiefGyk3D/git-your-ship-together/pull/218))
+- build(deps-dev): bump ruff from 0.17.0 to 0.17.1 ([#210](https://github.com/ChiefGyk3D/git-your-ship-together/pull/210))
 - Add optional lory-audit reusable workflow for scheduled deep dives ([#204](https://github.com/ChiefGyk3D/git-your-ship-together/pull/204))
 - chore(deps): consolidate the open Dependabot bumps (#159, #190, #195) ([#199](https://github.com/ChiefGyk3D/git-your-ship-together/pull/199))
 
