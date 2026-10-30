@@ -55,6 +55,7 @@
 - [project-sync](Workflow-project-sync)
 - [threat-model](Workflow-threat-model)
 - [lory-audit](Workflow-lory-audit)
+- [agent-scan](Workflow-agent-scan)
 
 **Tools**
 
