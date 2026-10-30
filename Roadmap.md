@@ -23,6 +23,8 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.25.1 (2026-10-25), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- doppler-secrets: trusted-ref gate hardening ([#239](https://github.com/ChiefGyk3D/git-your-ship-together/pull/239))
+- deps: bump semgrep to 1.181.0, relocked (#240) ([#241](https://github.com/ChiefGyk3D/git-your-ship-together/pull/241))
 - deps: update CI tooling requirements (#230) ([#231](https://github.com/ChiefGyk3D/git-your-ship-together/pull/231))
 - verify-published: pin the signing certificate to a source repository ([#188](https://github.com/ChiefGyk3D/git-your-ship-together/pull/188))
 - doppler-secrets: export: outputs mode and a names allow-list (#207) ([#208](https://github.com/ChiefGyk3D/git-your-ship-together/pull/208))
