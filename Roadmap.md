@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.25.1 (2026-10-25), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- security: explicit advanced-security input for private repositories without Advanced Security ([#249](https://github.com/ChiefGyk3D/git-your-ship-together/pull/249))
 - python-ci: test Python 3.14 and 3.15; one list of supported Pythons with end dates ([#243](https://github.com/ChiefGyk3D/git-your-ship-together/pull/243))
 - doppler-secrets: trusted-ref gate hardening ([#239](https://github.com/ChiefGyk3D/git-your-ship-together/pull/239))
 - deps: bump semgrep to 1.181.0, relocked (#240) ([#241](https://github.com/ChiefGyk3D/git-your-ship-together/pull/241))
