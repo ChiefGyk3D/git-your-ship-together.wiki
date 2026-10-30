@@ -40,6 +40,22 @@ matches an image from [container-release](Workflow-container-release); narrow it
 change the default**, which names the maintainer. The allow-list was measured in block mode: this repository's `fixture verify`
 job refused GitHub's attestation store until its blob host was added.
 
+## Which repository built the image
+
+The identity regexp can only name the reusable workflow that signed, and every repository calling
+[container-release](Workflow-container-release) gets a certificate with that same subject. What differs is the
+certificate's repository claim, which is the *calling* repository. Both cosign commands pass it as
+`--certificate-github-workflow-repository`, set from `source-repository`:
+
+- **Empty (the default)** is the calling repository, so a repository verifying its own image needs no change.
+- **An image built by another repository** needs `source-repository: OWNER/NAME`; without it the check fails, by
+  design. This repository's own `fixture verify` job does this for the star-daemon image.
+- **Exact and case-sensitive**, the spelling GitHub reports (`ChiefGyk3D/Star-Daemon`, not `chiefgyk3d/star-daemon`).
+  The value must match `^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$` and reaches cosign through the environment only.
+
+Measured with cosign v3.1.4 against the published star-daemon image: the right repository verifies both the
+signature and the SBOM attestation; a different repository, or the right one in the wrong case, fails both.
+
 ## The post-release rescan
 
 Verification proves an artefact is what the producer published. It says nothing about what has been
@@ -101,7 +117,7 @@ and exit codes, and the `rescan-live` CI job runs the real pinned Trivy over an 
 known critical advisories: the step goes red, naming them, and goes green again once they are all accepted.
 The `fixture rescan` job calls the workflow itself, in block mode, over this repository's published image.
 
-**Inputs** (23), read from `verify-published.yml`:
+**Inputs** (24), read from `verify-published.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -110,6 +126,7 @@ The `fixture rescan` job calls the workflow itself, in block mode, over this rep
 | `release-repository` | string | empty | owner/name holding the release; empty means the calling repository. |
 | `verify-release-sbom` | boolean | `true` | Require `sbom.cdx.json` and `sbom.spdx.json` among the release assets, listed in SHA256SUMS and of the format they claim. Turn off for a release made by artifact-release.yml, which does not write them. |
 | `identity-regexp` | string | `^https://github.com/ChiefGyk3D/` | Regular expression the cosign certificate identity must match. Both cosign commands use it. |
+| `source-repository` | string | empty | owner/name of the repository whose workflow built and signed the image; the signing certificate must name it. Empty means the calling repository, which is right when a repository verifies its own image. Set it when the image was built by another repository. The comparison is exact and case-sensitive, so use the repository's own spelling. |
 | `oidc-issuer` | string | `https://token.actions.githubusercontent.com` | OIDC issuer the signing certificate must name. |
 | `verify-sbom` | boolean | `true` | Verify the SPDX SBOM attestation with `cosign verify-attestation --type spdxjson`. |
 | `verify-provenance` | boolean | `true` | Verify the SLSA build provenance with `gh attestation verify`, for the owner in the image reference. |
