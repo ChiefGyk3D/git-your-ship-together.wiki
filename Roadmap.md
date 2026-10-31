@@ -20,27 +20,33 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.25.1 (2026-10-25), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.26.0 (2026-10-30), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- release: v1.26.0 changelog section, fresh Unreleased (Refs #250) ([#252](https://github.com/ChiefGyk3D/git-your-ship-together/pull/252))
-- security: explicit advanced-security input for private repositories without Advanced Security ([#249](https://github.com/ChiefGyk3D/git-your-ship-together/pull/249))
-- python-ci: test Python 3.14 and 3.15; one list of supported Pythons with end dates ([#243](https://github.com/ChiefGyk3D/git-your-ship-together/pull/243))
-- doppler-secrets: trusted-ref gate hardening ([#239](https://github.com/ChiefGyk3D/git-your-ship-together/pull/239))
-- deps: bump semgrep to 1.181.0, relocked (#240) ([#241](https://github.com/ChiefGyk3D/git-your-ship-together/pull/241))
-- deps: update CI tooling requirements (#230) ([#231](https://github.com/ChiefGyk3D/git-your-ship-together/pull/231))
-- verify-published: pin the signing certificate to a source repository ([#188](https://github.com/ChiefGyk3D/git-your-ship-together/pull/188))
-- doppler-secrets: export: outputs mode and a names allow-list (#207) ([#208](https://github.com/ChiefGyk3D/git-your-ship-together/pull/208))
-- agent-scan.yml: optional advisory scans of agent skills and MCP tool definitions ([#235](https://github.com/ChiefGyk3D/git-your-ship-together/pull/235))
-- distro legs: retry apt-get update six times with backoff and cleared lists (#228) ([#229](https://github.com/ChiefGyk3D/git-your-ship-together/pull/229))
-- EX-0001: relax dependency-review and python-ci test to audit ([#226](https://github.com/ChiefGyk3D/git-your-ship-together/pull/226))
-- wait-ci: a tested CI watcher that pins the head SHA (script and composite action) ([#224](https://github.com/ChiefGyk3D/git-your-ship-together/pull/224))
-- doppler decide step: trust only vMAJOR.MINOR.PATCH tags ([#218](https://github.com/ChiefGyk3D/git-your-ship-together/pull/218))
-- build(deps-dev): bump ruff from 0.17.0 to 0.17.1 ([#210](https://github.com/ChiefGyk3D/git-your-ship-together/pull/210))
-- Add optional lory-audit reusable workflow for scheduled deep dives ([#204](https://github.com/ChiefGyk3D/git-your-ship-together/pull/204))
-- chore(deps): consolidate the open Dependabot bumps (#159, #190, #195) ([#199](https://github.com/ChiefGyk3D/git-your-ship-together/pull/199))
+- wiki: move v1.26.0 into a dated Roadmap block (Refs #255) ([#257](https://github.com/ChiefGyk3D/git-your-ship-together/pull/257))
 
 ## Released
+
+### v1.26.0 (2026-10-30)
+
+- `security.yml` input `advanced-security` (`true` by default): a private repository without GitHub Advanced Security sets
+  `false` once in its caller, and dependency review and CodeQL are skipped, not failed; Semgrep and gitleaks still run and
+  still fail on a finding, only their SARIF uploads are skipped. A new job, `advanced-security-check`, fails the run on any
+  other value. Nothing changes for a caller that does not set it (#248, #249).
+- Python 3.14 and 3.15 in the `python-ci.yml` matrix: the `python-versions` default is now 3.11 to 3.15, so a caller on the
+  default gains two `Test` jobs per runner on its next re-pin. `.github/python-support.json` is the one list of supported
+  versions and end dates, and a test fails when a listed version passes its end date (#242, #243).
+- Trusted-ref gate hardening in `doppler-secrets`: `doppler-trusted-refs-only` takes `true` or `false` in any casing and
+  fails on any other value instead of switching the gate off, and a `vN.N.N` tag whose commit is not in the default branch's
+  history is refused, best effort (#238, #239, #209, #218).
+- `verify-published.yml` pins the signing certificate to a source repository with the new optional `source-repository`
+  input (default: the calling repository). Breaking for a caller that verifies an image another repository built: it must
+  set `source-repository` when it re-pins (#186, #188).
+- New: the `wait-ci` watcher, which pins the head SHA (#223, #224); `agent-scan.yml`, optional advisory scans of agent
+  skills and MCP tool definitions (#234, #235); `lory-audit.yml` (#202, #204); `doppler-secrets` `export: outputs` mode and
+  a `names` allow-list (#207, #208).
+- Semgrep 1.181.0 (#240, #241); distro legs retry `apt-get update` with backoff (#228, #229); EX-0001 widened to
+  `dependency-review` and the `python-ci` test job (#225, #226).
 
 ### v1.21.0 (2026-10-09)
 
