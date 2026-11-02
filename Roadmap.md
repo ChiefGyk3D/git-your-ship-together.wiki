@@ -20,10 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.27.0 (2026-11-02), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.28.0 (2026-11-02), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-Nothing yet: `main` is at v1.27.0.
+Nothing yet: `main` is at v1.28.0.
 
 ## Released
 
