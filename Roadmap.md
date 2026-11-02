@@ -20,15 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.26.0 (2026-10-30), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.27.0 (2026-11-02), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- Bump Semgrep to 1.183.0 and ruff to 0.17.3 ([#273](https://github.com/ChiefGyk3D/git-your-ship-together/pull/273))
-- chore: bump pinned action SHAs and tool versions (Refs #270) ([#271](https://github.com/ChiefGyk3D/git-your-ship-together/pull/271))
-- security: gitleaks-scope input to scan a pull request's own commits (Refs #260) ([#261](https://github.com/ChiefGyk3D/git-your-ship-together/pull/261))
-- build(deps): bump the actions group with 6 updates ([#265](https://github.com/ChiefGyk3D/git-your-ship-together/pull/265))
-- wait-ci: require every check run on the pinned head, not only the gate (Refs #259) ([#262](https://github.com/ChiefGyk3D/git-your-ship-together/pull/262))
-- wiki: move v1.26.0 into a dated Roadmap block (Refs #255) ([#257](https://github.com/ChiefGyk3D/git-your-ship-together/pull/257))
+Nothing yet: `main` is at v1.27.0.
 
 ## Released
 
