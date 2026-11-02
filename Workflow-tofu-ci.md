@@ -58,15 +58,15 @@ before `plan-command` was set.
 |---|---|---|---|
 | `directories` | string | `.` | Space-separated root modules to validate, lint and scan, relative to the repository root. |
 | `binary` | string | `tofu` | `tofu` (downloaded at `tofu-version`) or `terraform` (the runner image's). |
-| `tofu-version` | string | `1.12.6` | OpenTofu release to download (opentofu/opentofu), without the `v`. |
-| `tofu-sha256` | string | `5dc43da4f750f33873dc25e94587128709e819e544b7be9016b255316153c3a8` | SHA-256 of the OpenTofu linux_amd64 zip for that version. |
+| `tofu-version` | string | `1.13.2` | OpenTofu release to download (opentofu/opentofu), without the `v`. |
+| `tofu-sha256` | string | `723bebb0df8411daff1e5fc3862e28ff5581fe5634087f4c29a9aa41d78208b5` | SHA-256 of the OpenTofu linux_amd64 zip for that version. |
 | `tflint` | boolean | `true` | Run tflint over every directory. |
-| `tflint-version` | string | `0.64.0` | tflint release to download (terraform-linters/tflint), without the `v`. |
-| `tflint-sha256` | string | `cca9d13e2e1d7a2c627af60ff899a3c9b74212899416aeb96ec764d2ef954537` | SHA-256 of the tflint linux_amd64 zip for that version. |
+| `tflint-version` | string | `0.65.0` | tflint release to download (terraform-linters/tflint), without the `v`. |
+| `tflint-sha256` | string | `d4c545ed2e29d6338604b586f34f544f380f70f243aa72f7b484713835eaec61` | SHA-256 of the tflint linux_amd64 zip for that version. |
 | `test` | boolean | `false` | Run `tofu test` (or `terraform test`) in every directory, after `init -backend=false`. Off by default because a test file that reaches a real provider would need a credential this job never has; turn it on when the tests use mocked providers. |
 | `policy-directories` | string | empty | Space-separated directories of Rego policies (Spacelift, Conftest, OPA) with their `_test.rego` files, relative to the repository root. Each gets `opa fmt`, `opa check --strict` and `opa test`; empty skips the job. |
-| `opa-version` | string | `1.21.0` | OPA release to download (open-policy-agent/opa), without the `v`. |
-| `opa-sha256` | string | `5eef70644868bb04d0556bcc795ee42f2ab379e73f51d1bfa30f83e1305bc9b9` | SHA-256 of the OPA linux_amd64_static binary for that version. |
+| `opa-version` | string | `1.22.0` | OPA release to download (open-policy-agent/opa), without the `v`. |
+| `opa-sha256` | string | `791790254c598a942eb140959bcec9a47f844535a632fd01d11d870ba2a47047` | SHA-256 of the OPA linux_amd64_static binary for that version. |
 | `trivy` | boolean | `true` | Run Trivy's configuration scan over the repository. |
 | `trivy-severity` | string | `CRITICAL,HIGH` | Severities the configuration scan reports. |
 | `trivy-exit-code` | string | `1` | Exit code when the scan finds something; `1` fails the job, `0` reports only. A migration aid, not a resting state. |
