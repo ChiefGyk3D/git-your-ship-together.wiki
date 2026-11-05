@@ -26,7 +26,7 @@ it with `codeql-languages: actions` and `pip-audit-requirements: ""` and changes
 Snyk and Scorecard are the only jobs with an OIDC grant, and neither runs on a pull request. gitleaks lost its `id-token`
 and its Doppler fetch in issue #90: the licence-gated action was replaced with the MIT binary, pinned by sha256 and checked
 with `sha256sum -c` before extraction, and a canary step plants an AWS-shaped key in a scratch repository and fails the job
-unless the same invocation exits 1 on it. A `.gitleaks.toml` at the repository root is honoured. `gitleaks-scope` (`all-refs` by default) can scope a pull request's
+unless the same invocation exits 1 on it. A `.gitleaks.toml` at the repository root is honoured. `gitleaks-scope` (`pr-commits` by default, `all-refs` as the opt-in) scopes a pull request's
 scan to its own commits plus the tree; pushes and schedules always scan every ref. See
 [Security scanning explained](Security-scanning-explained) for the table and what it does not cover.
 
@@ -108,8 +108,8 @@ jobs:
 | `codeql-languages` | string | `python,actions` | CodeQL languages, comma-separated. `actions` scans the workflow files themselves and fits every repository; a repository with no Python passes `actions` alone, since CodeQL fails on a language with no source. |
 | `codeql-queries` | string | `security-extended` | CodeQL query suite. |
 | `codeql-config` | string | empty | Inline CodeQL configuration (YAML), for example paths-ignore. |
-| `gitleaks` | boolean | `true` | Run gitleaks over the full history. |
-| `gitleaks-scope` | string | `all-refs` | What the gitleaks history scan covers - exactly `all-refs` (default, unchanged behavior - every ref in the clone) or `pr-commits`. `pr-commits` narrows only a `pull_request` run, to the commits of the pull request (base..head) plus a scan of the checked-out tree; a push, a schedule, a workflow_dispatch and any other event scan the full history whatever this is set to. Any other value fails the gitleaks job. On a `pull_request` event, in both scopes, the scan reads `.gitleaks.toml` and `.gitleaksignore` from the base commit rather than the pull request's tree. |
+| `gitleaks` | boolean | `true` | Run the gitleaks scan (what it covers is set by `gitleaks-scope`). |
+| `gitleaks-scope` | string | `pr-commits` | What the gitleaks history scan covers - exactly `pr-commits` (default) or `all-refs` (opt-in, every ref in the clone). `pr-commits` narrows only a `pull_request` run, to the commits of the pull request (base..head) plus a scan of the checked-out tree, so a key on some other unmerged branch no longer fails every pull request; a push (the default branch included), a schedule, a workflow_dispatch and any other event scan the full history whatever this is set to. Any other value fails the gitleaks job. On a `pull_request` event, in both scopes, the scan reads `.gitleaks.toml` and `.gitleaksignore` from the base commit rather than the pull request's tree. |
 | `gitleaks-version` | string | `8.30.1` | gitleaks release to download (gitleaks/gitleaks), without the `v`. Changing it means changing `gitleaks-sha256`. |
 | `gitleaks-sha256` | string | `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb` | SHA-256 of the gitleaks linux_x64 tarball for that version. |
 | `gitleaks-upload-sarif` | boolean | `true` | Upload the gitleaks SARIF to code scanning. Turn it off on a private repository without GitHub Advanced Security, where code scanning is unavailable and the upload fails the job; the scan still runs and still fails on a finding. |
