@@ -99,7 +99,7 @@ jobs:
 - **Scorecard findings** are filed as issues weekly; one open item (#87) is a `pip install` in this workflow not yet
   pinned by hash.
 
-**Inputs** (41), read from `security.yml`:
+**Inputs** (42), read from `security.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -110,6 +110,7 @@ jobs:
 | `codeql-config` | string | empty | Inline CodeQL configuration (YAML), for example paths-ignore. |
 | `gitleaks` | boolean | `true` | Run the gitleaks scan (what it covers is set by `gitleaks-scope`). |
 | `gitleaks-scope` | string | `pr-commits` | What the gitleaks history scan covers - exactly `pr-commits` (default) or `all-refs` (opt-in, every ref in the clone). `pr-commits` narrows only a `pull_request` run, to the commits of the pull request (base..head) plus a scan of the checked-out tree, so a key on some other unmerged branch no longer fails every pull request; a push (the default branch included), a schedule, a workflow_dispatch and any other event scan the full history whatever this is set to. Any other value fails the gitleaks job. On a `pull_request` event, in both scopes, the scan reads `.gitleaks.toml` and `.gitleaksignore` from the base commit rather than the pull request's tree. |
+| `gitleaks-hash-manifest-paths` | string | empty | Newline-separated repository-relative file paths of content-hash manifests (for example an asset manifest that records the SHA-256 of `discord.svg`), default empty (no allowlist). The default gitleaks rule `discord-api-token` reads a 64-hex SHA-256 on a line keyed `discord` as a token. For exactly the listed files, a finding of that one rule whose value is exactly 64 lowercase hex characters is allowed (an AND of path and value; each path is matched whole, anchored at both ends, with no globs); every other rule, path and value is still reported. The allowlist is layered on the configuration the scan already uses (on a pull request, the base commit's `.gitleaks.toml`), so a pull request cannot allowlist itself with its own tree. The list comes from the caller's workflow file. Each line must be a plain path of letters, digits, `_`, `.`, `-` and `/` with no `..`, at most 100 lines; anything else fails the gitleaks job. |
 | `gitleaks-version` | string | `8.30.1` | gitleaks release to download (gitleaks/gitleaks), without the `v`. Changing it means changing `gitleaks-sha256`. |
 | `gitleaks-sha256` | string | `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb` | SHA-256 of the gitleaks linux_x64 tarball for that version. |
 | `gitleaks-upload-sarif` | boolean | `true` | Upload the gitleaks SARIF to code scanning. Turn it off on a private repository without GitHub Advanced Security, where code scanning is unavailable and the upload fails the job; the scan still runs and still fails on a finding. |

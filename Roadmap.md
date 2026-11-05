@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.28.1 (2026-11-03), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- security: gitleaks-hash-manifest-paths allowlist for SHA-256 manifests (Closes #290) ([#293](https://github.com/ChiefGyk3D/git-your-ship-together/pull/293))
 - security: gitleaks-scope defaults to the pull request's own commits (Closes #260) ([#291](https://github.com/ChiefGyk3D/git-your-ship-together/pull/291))
 
 ## Released
