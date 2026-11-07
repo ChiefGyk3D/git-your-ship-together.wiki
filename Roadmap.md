@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.29.0 (2026-11-05), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- release: v1.30.0 changelog section, fresh Unreleased (Refs #296, #298) ([#299](https://github.com/ChiefGyk3D/git-your-ship-together/pull/299))
 - Opt-in vendored-file drift check and scheduled base-image digest check (#296) ([#297](https://github.com/ChiefGyk3D/git-your-ship-together/pull/297))
 
 ## Released
