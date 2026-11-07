@@ -8,7 +8,7 @@ rest. A bug fixed in a shared workflow is fixed in every project on its next
 pin bump. The projects that call it today are the Python daemons, the
 Hammunition suite, a firmware project and a few lab repositories;
 [`baseline/repos.txt`](https://github.com/ChiefGyk3D/git-your-ship-together/blob/main/baseline/repos.txt) is the list, 24 repositories
-as of 2026-10-07. The latest release is v1.29.0 (2026-11-05); the
+as of 2026-10-07. The latest release is v1.30.0 (2026-11-06); the
 [Roadmap](Roadmap) lists what has merged since.
 
 It is also written to be read. Every rule in it came from something that

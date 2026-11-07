@@ -9,6 +9,8 @@ because PyPI cannot trust a reusable workflow as the publisher. No secret anywhe
 **Why it exists.** Four repositories had written build, check, tag-against-version and PyPI publish by hand, four slightly different
 ways. The checks that matter are the ones that catch a release that does not match its tag, or a wheel that does not install.
 
+**Publishing is an allow-list.** The publish job, and each step in it that signs, attests or uploads, runs only for an event named in `allowed-publish-events` (default `push`; a caller triggered by `release: published` sets `push,release`) on a `refs/tags/v<semver>` (SemVer 2.0.0: no leading zeroes, no empty identifiers) ref. An existing release is only completed: every asset must be absent or already there with the identical sha256 digest. Nothing is replaced; a differing asset fails the run and names it, and that version is burned. The asset set is read again after the upload and must hold exactly this build's files with identical digests, or the run fails. Concurrent writers to the same release are unsupported. The release must hold exactly the files this build produced: an asset that is not part of the build (an extra asset) is treated like a differing one and fails the run, before and after the upload. All assets are read through the paginated asset listing, so a release with more than one page of assets is checked in full. The release is looked up by its HTTP status (a 404 means no release; any other failure stops the run). Every local file name must follow the asset naming policy, checked before any release call: ASCII letters, digits, `.`, `_` and `-`, starting and ending with a letter or digit (an uploaded name that GitHub changed would break the exact comparison). This is a conservative repository naming policy, stricter than what GitHub documents: GitHub documents renaming for special characters and leading or trailing periods, and the policy also refuses names that start or end with `_` or `-`. Existing callers whose build produces such a name (spaces, `+`, non-ASCII, a leading or trailing `_` or `-`) must rename the file in their `build-command` before re-pinning; the run fails before any release call, so nothing is half-published. Every remote asset, extras included, must be in state `uploaded`, and no name may occur twice. Listing pages are validated as an array of arrays of objects before they are read, so a malformed listing stops the run. **Behavior change:** a new release created for a SemVer prerelease tag (for example `v1.2.3-rc.1`; build metadata alone, `v1.2.3+build.1`, is not a prerelease) is now marked as a prerelease with `--prerelease`, so it is not shown as the latest release; earlier versions of this workflow never set the flag. Hidden files (names beginning with `.`) in the staging directory are rejected by the naming policy rather than silently skipped. Names that differ only in letter case (for example `A.whl` and `a.whl`) are refused as well, as a conservative naming policy: GitHub's exact rule for case is not verified here, and a rejected second upload would leave a partial release. An existing release must also carry the `prerelease` flag the tag implies (a boolean; set for a SemVer prerelease tag, unset otherwise), or the run fails and the version is burned. A draft release for the tag is not completed automatically: the run fails and asks you to publish or delete the draft, or burn the version.
+
 ## Jobs and trust boundaries
 
 | Job | Holds | Notes |
@@ -44,6 +46,7 @@ jobs:
       attestations: write  # the provenance record
     with:
       publish: ${{ github.event_name == 'release' }}   # the GitHub release step; pypi stays false
+      allowed-publish-events: push,release             # publishing is an allow-list; the default is push only
       verify-command: grep -q "^## \[$VERSION\]" CHANGELOG.md
       smoke-command: my-cli --version
       egress-policy: block
@@ -88,7 +91,7 @@ repository, the file name of the workflow that holds the `publish-pypi` job and 
 
 The workflow outputs `version`. SBOMs are not attached yet; see issue #99 on [Releases and supply chain](Releases-and-supply-chain).
 
-**Inputs** (22), read from `python-package-release.yml`:
+**Inputs** (23), read from `python-package-release.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -101,6 +104,7 @@ The workflow outputs `version`. SBOMs are not attached yet; see issue #99 on [Re
 | `smoke-command` | string | empty | Shell run with the built wheel installed in a fresh venv on PATH and `$VERSION` set, e.g. `my-cli --version`; empty skips the check. |
 | `release-notes-command` | string | empty | Shell that prints the GitHub release notes to stdout with `$VERSION` set, e.g. a CHANGELOG section; empty lets GitHub generate them from the commits. |
 | `publish` | boolean | `false` | Publish to the GitHub release. False builds, checks and stops; a pull request never publishes whatever this says. |
+| `allowed-publish-events` | string | `push` | Comma-separated event names (no spaces) that may publish, when the ref is also a release tag (`refs/tags/v<major>.<minor>.<patch>`). Default `push`; a caller that publishes on `release` sets `push,release`. A pull request event is refused even if listed. |
 | `pypi` | boolean | `false` | Unsupported, kept so old callers still parse. PyPI Trusted Publishing cannot use a reusable workflow as the publisher (invalid-publisher, warehouse#11096), so true fails the run with the fix; publish from a job in the caller's workflow with the publish-pypi composite action instead. |
 | `pypi-environment` | string | `pypi` | Unused by this workflow; the environment belongs to the caller's publish job. Kept so existing callers still parse. |
 | `github-release` | boolean | `true` | Attach the distribution files, their SBOMs, their SHA256SUMS and build provenance to the GitHub release for the tag. |
