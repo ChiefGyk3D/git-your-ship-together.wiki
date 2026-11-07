@@ -47,6 +47,7 @@
 - [python-package-release](Workflow-python-package-release)
 - [artifact-release](Workflow-artifact-release)
 - [verify-published](Workflow-verify-published)
+- [base-image-digest](Workflow-base-image-digest)
 
 **Docs and project**
 
@@ -56,6 +57,7 @@
 - [threat-model](Workflow-threat-model)
 - [lory-audit](Workflow-lory-audit)
 - [agent-scan](Workflow-agent-scan)
+- [vendored-drift](Workflow-vendored-drift)
 
 **Tools**
 
