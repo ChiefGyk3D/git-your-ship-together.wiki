@@ -19,7 +19,7 @@ a caller pinned to it sees no difference.
 
 A caller looks exactly like the one on the container-release page, with the old file name in `uses:`.
 
-**Inputs** (35), read from `python-docker-release.yml`:
+**Inputs** (37), read from `python-docker-release.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -57,6 +57,8 @@ A caller looks exactly like the one on the container-release page, with the old 
 | `doppler-config` | string | empty | Doppler config slug holding CI secrets. |
 | `doppler-identity-id` | string | empty | Doppler Service Account Identity UUID for OIDC. |
 | `doppler-trusted-refs-only` | boolean | `true` | Fetch CI secrets only on the default branch, a version tag (vN.N.N) or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
+| `allowed-publish-events` | string | `push` | Comma-separated event names (`github.event_name`) from which `push` may publish. Default `push`. `*` allows every event except `pull_request` and `pull_request_target`, which never publish. Together with `require-tag-ref` this is the allow-list for pushing, signing and attesting. |
+| `require-tag-ref` | boolean | `true` | Publish only from a `refs/tags/v*` ref. `false` also allows other refs, for a caller that publishes from a branch on purpose. |
 | `timeout-minutes` | number | `60` | Job timeout. Multi-arch builds that compile native code need a generous one. |
 
 **Secrets** a caller may pass, by name:
