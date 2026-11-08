@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.33.0 (2026-11-07), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- fix: ci-gate action could not be loaded (expression in an input description); add manifest test and live fixture jobs (Refs #331) ([#341](https://github.com/ChiefGyk3D/git-your-ship-together/pull/341))
 - container-release: opt-in skip-secret-scan-in-site-packages ([#340](https://github.com/ChiefGyk3D/git-your-ship-together/pull/340))
 
 ## Released
