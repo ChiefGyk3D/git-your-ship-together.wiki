@@ -70,13 +70,23 @@ jobs:
   `trivy-exit-code` now defaults to `"1"`, with `trivy-ignore-unfixed` so an advisory with no fix does not block. A caller with a
   fixable high or critical goes red until its base image or dependency moves; `trivyignores` takes a `.trivyignore` whose entries
   each carry a reason and a review date.
+- **Secret findings inside installed packages (2026-11-07).** Trivy's `gcp-service-account` rule matched docstring text about an
+  API enum value in the installed `anthropic` SDK (11 CRITICAL findings under `/opt/venv/lib/python3.14/site-packages/anthropic/`
+  on Boon-Tube-Daemon's image); the newest SDK has it and no fixed version exists. `skip-secret-scan-in-site-packages: true`
+  (default `false`) makes Trivy drop all secret findings (every secret rule; it still reads the files, so this is not a performance boundary) for files matched by one `allow-rules` path entry, anchored at the image root, under `usr/lib`, `usr/lib64`, `usr/local/lib`, `usr/local/lib64` and `opt/venv/lib`, each followed by `pythonX.Y/site-packages/` (numeric version), anchored at the image root. The path is
+  `^(usr/(local/)?lib(64)?|opt/venv/lib)/python[0-9]+\.[0-9]+/site-packages/`; Trivy matches image paths without a leading slash
+  (measured with Trivy 0.76.2 and 0.70.0, the version trivy-action v0.36.0 installs by default). The config is passed through `TRIVY_SECRET_CONFIG` (the
+  `--secret-config` flag; trivy-action has no input for it). The vulnerability scan, severity, `ignore-unfixed` and exit code are untouched.
+  **Tradeoff:** a genuine secret shipped by a dependency under those roots will NOT be detected; secrets at every other path
+  are still found. The rule is path-wide because Trivy documents per-rule allow rules only inside custom rules, and a custom rule
+  with a built-in's id runs beside the built-in instead of replacing it. Fork pull requests: a caller that passes this input on `pull_request` events lets an untrusted pull request's image weaken only its own secret detection; publishing is already gated off for pull requests. Source: Trivy secret scanning docs, "Allow Rules", read 2026-11-07.
 - **Trivy's setuptools finding may be pip's.** pip vendors its own setuptools and msgpack under `pip/_vendor`, so upgrading
   setuptools in the image clears nothing; `pip uninstall -y pip` as the last build step does.
 - **Temporary tags stay in GHCR** beside the index; delete them when you no longer need them.
 - **The signing certificate names the innermost workflow.** Verify with `--certificate-identity-regexp`
   (`^https://github.com/ChiefGyk3D/git-your-ship-together/`), which matches this file and the old name alike.
 
-**Inputs** (37), read from `container-release.yml`:
+**Inputs** (38), read from `container-release.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -105,6 +115,7 @@ jobs:
 | `trivy-severity` | string | `CRITICAL,HIGH` | Severities Trivy reports. |
 | `trivy-exit-code` | string | `1` | Trivy exit code when findings exist. "1" (the default) makes findings fail the job; "0" reports only. |
 | `trivy-ignore-unfixed` | boolean | `true` | Skip advisories that have no fix in the distribution, so they do not block the gate. |
+| `skip-secret-scan-in-site-packages` | boolean | `false` | Suppress ALL Trivy secret findings (every secret rule, not one rule id) from files under three image roots only: usr/lib[64], usr/local/lib[64] and opt/venv/lib, each pythonX.Y/site-packages. Reason: a package's docstring text can match a secret rule (the anthropic SDK's text about an API enum value matches gcp-service-account) when nothing is a credential and no fixed version exists. Trivy still reads those files (this is not a performance boundary) and only secret findings are affected: the vulnerability scan, severity, ignore-unfixed and exit code are unchanged. A real secret shipped inside a dependency under those roots will NOT be detected (a supply-chain tradeoff); secrets at every other path are still found. |
 | `trivyignores` | string | empty | Path to the caller's .trivyignore file, relative to the repository. Empty means none. Every entry needs a reason and a review date. |
 | `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
 | `egress-policy-secretless` | string | `block` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `block` since security exception EX-0001 (GitHub-hosted runners in westus2 broke harden-runner `block`) was closed on 2026-11-02 after harden-runner v2.22.3 passed on westus2; see docs/security/exceptions/. Every job still has the default read-only job token. Set `audit` to opt out if the defect recurs. Any other job follows `egress-policy`. Any other value fails the job. |
