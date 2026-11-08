@@ -33,6 +33,8 @@
 - [tofu-ci](Workflow-tofu-ci)
 - [arduino-ci](Workflow-arduino-ci)
 - [python-fuzz](Workflow-python-fuzz)
+- [parallel-ci](Workflow-parallel-ci)
+- [ci-gate](Workflow-ci-gate)
 
 **Security**
 

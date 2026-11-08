@@ -23,7 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.32.0 (2026-11-07), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-Nothing yet: `main` is at v1.32.0.
+- Add parallel-ci.yml and ci-gate.yml: one build, parallel checks, one gate ([#335](https://github.com/ChiefGyk3D/git-your-ship-together/pull/335))
 
 ## Released
 
