@@ -52,7 +52,7 @@ cloud API your plan reaches goes in `extra-allowed-endpoints`. A plan that needs
 config (or your own) holds a read-only role for it; the maintainer's first consumer still needed that role in Doppler
 before `plan-command` was set.
 
-**Inputs** (26), read from `tofu-ci.yml`:
+**Inputs** (27), read from `tofu-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -64,6 +64,7 @@ before `plan-command` was set.
 | `tflint-version` | string | `0.65.0` | tflint release to download (terraform-linters/tflint), without the `v`. |
 | `tflint-sha256` | string | `d4c545ed2e29d6338604b586f34f544f380f70f243aa72f7b484713835eaec61` | SHA-256 of the tflint linux_amd64 zip for that version. |
 | `test` | boolean | `false` | Run `tofu test` (or `terraform test`) in every directory, after `init -backend=false`. Off by default because a test file that reaches a real provider would need a credential this job never has; turn it on when the tests use mocked providers. |
+| `test-matrix` | boolean | `false` | With `test`, run `tofu test` as one job per directory (a matrix, all legs at once, none cancelled by another's failure) instead of every directory one after another in one job. The `ci-green` job still reports one result and fails on any failed, cancelled or skipped leg. Off by default, so a caller that sets nothing sees the same single `test` job. |
 | `policy-directories` | string | empty | Space-separated directories of Rego policies (Spacelift, Conftest, OPA) with their `_test.rego` files, relative to the repository root. Each gets `opa fmt`, `opa check --strict` and `opa test`; empty skips the job. |
 | `opa-version` | string | `1.22.0` | OPA release to download (open-policy-agent/opa), without the `v`. |
 | `opa-sha256` | string | `791790254c598a942eb140959bcec9a47f844535a632fd01d11d870ba2a47047` | SHA-256 of the OPA linux_amd64_static binary for that version. |

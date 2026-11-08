@@ -77,7 +77,7 @@ row, and a test checks that the example grants every permission the workflow dec
 - **Workflow lint under `block`** needs `registry.npmjs.org` for actionlint, so the default list carries it; before that
   it was an entry every caller added by hand (issue #65).
 
-**Inputs** (39), read from `python-ci.yml`:
+**Inputs** (41), read from `python-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -85,6 +85,8 @@ row, and a test checks that the example grants every permission the workflow dec
 | `coverage-python-version` | string | `3.13` | The matrix leg that uploads the coverage report. |
 | `install-command` | string | `python -m pip install --upgrade pip pip install -r requirements.txt` | Shell run before tests on every matrix leg. |
 | `test-command` | string | `pytest` | Shell that runs the test suite. |
+| `xdist` | boolean | `false` | Run the test job's pytest in parallel with pytest-xdist. Installs `pytest-xdist` (the one version locked with hashes in this workflow, with `execnet`; no input changes it) after `install-command` and sets `PYTEST_ADDOPTS=-n <xdist-workers>` for the `test-command` step, so it reaches every `pytest` in the command and nothing else, whatever else the command chains (scripts, checks) and however pytest is spelled (`pytest`, `python -m pytest`, `python -I -m pytest`). Only the test job; the distro job runs the command as written. Off by default, so a caller that sets nothing is unchanged. Tests must not share state (a fixed port, one file path) to run under it. |
+| `xdist-workers` | string | `auto` | Worker count with `xdist` - `auto` (one per CPU), `logical` (one per logical CPU) or a whole number. Anything else fails the job. |
 | `coverage-file` | string | `coverage.xml` | Coverage report path uploaded as an artifact when present. |
 | `coverage-threshold` | string | empty | Minimum total line coverage, a percentage such as `85`; the test job fails below it. Read from `coverage-file` (Cobertura XML, which coverage.py and pytest-cov write) on the leg that uploads it, so the test command must produce that file. Empty skips the check. |
 | `codecov` | boolean | `false` | Upload the coverage report to Codecov over GitHub OIDC; no Codecov token is stored anywhere. The repository must be enabled in the Codecov GitHub App. |

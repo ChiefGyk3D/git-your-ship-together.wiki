@@ -62,3 +62,4 @@
 **Tools**
 
 - [wait-ci](Action-wait-ci)
+- [Docs-only fast path and parallel CI](Docs-only-fast-path)
