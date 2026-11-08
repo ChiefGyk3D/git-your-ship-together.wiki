@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.30.0 (2026-11-06), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- release: v1.31.0 changelog section, fresh Unreleased (Refs #325, #327) ([#332](https://github.com/ChiefGyk3D/git-your-ship-together/pull/332))
 - Container release: publish guards, split build, per-registry indexes ([#328](https://github.com/ChiefGyk3D/git-your-ship-together/pull/328))
 - Release workflows: stricter publish and asset checks ([#326](https://github.com/ChiefGyk3D/git-your-ship-together/pull/326))
 
