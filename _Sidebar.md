@@ -60,6 +60,7 @@
 - [lory-audit](Workflow-lory-audit)
 - [agent-scan](Workflow-agent-scan)
 - [vendored-drift](Workflow-vendored-drift)
+- [pin-comments](Workflow-pin-comments)
 
 **Tools**
 

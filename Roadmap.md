@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.33.0 (2026-11-07), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Add pin-comments.yml: verify the # vX.Y.Z comment matches the pinned SHA ([#351](https://github.com/ChiefGyk3D/git-your-ship-together/pull/351))
 - security: commit-bound .gitleaksignore note (#336) and CI green gate for security-only callers (#337) ([#353](https://github.com/ChiefGyk3D/git-your-ship-together/pull/353))
 - security: drop Python 3.10 from the pip-audit and Semgrep locks ([#350](https://github.com/ChiefGyk3D/git-your-ship-together/pull/350))
 - python-ci: pr-python-versions input for a reduced PR matrix ([#349](https://github.com/ChiefGyk3D/git-your-ship-together/pull/349))
