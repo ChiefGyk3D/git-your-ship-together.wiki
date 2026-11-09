@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.34.0 (2026-11-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- fix(repin): read workflow inputs with a GET, not a POST (#374) ([#376](https://github.com/ChiefGyk3D/git-your-ship-together/pull/376))
 - Credential-scope hardening of repin.yml ([#371](https://github.com/ChiefGyk3D/git-your-ship-together/pull/371))
 - Add token-drift.yml: vendored file vs its pin, and the pin vs its source ([#344](https://github.com/ChiefGyk3D/git-your-ship-together/pull/344))
 - Pin Dependabot's CPython to 3.14 so Atheris 3.1.0 resolves (#366) ([#368](https://github.com/ChiefGyk3D/git-your-ship-together/pull/368))
