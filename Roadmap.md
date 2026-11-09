@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.33.0 (2026-11-07), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- security: drop Python 3.10 from the pip-audit and Semgrep locks ([#350](https://github.com/ChiefGyk3D/git-your-ship-together/pull/350))
 - python-ci: pr-python-versions input for a reduced PR matrix ([#349](https://github.com/ChiefGyk3D/git-your-ship-together/pull/349))
 - fix: sign and attest before the release tags move; verify after a Rekor 409 ([#288](https://github.com/ChiefGyk3D/git-your-ship-together/pull/288))
 - container-release: refusal notice names only the inputs that apply ([#348](https://github.com/ChiefGyk3D/git-your-ship-together/pull/348))
