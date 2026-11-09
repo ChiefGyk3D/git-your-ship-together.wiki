@@ -50,6 +50,13 @@ listed version is past its end date, so the default shrinks on schedule, and it 
 equal to the file. The tool locks behind `security.yml` and `agent-scan.yml` stop at 3.14: some locked packages publish
 no 3.15 wheel yet.
 
+**A smaller matrix on pull requests.** Set `pr-python-versions: '["3.11", "3.15"]'` (the oldest and newest) and a pull request
+runs only those `Test` legs, while push, schedule and dispatch keep running the full `python-versions`. Add `on: schedule` to the
+caller for a weekly full run. The default is empty, which changes nothing. Each entry must be in `python-versions`, and with
+`coverage-threshold` set `coverage-python-version` must be an entry too; the job fails with an error otherwise. `CI green` still
+needs `test`, so a failed leg still blocks the merge. Require `ci / CI green`, not individual `Test (Python ...)` checks, since the
+legs a pull request creates differ from the ones main creates.
+
 Point branch protection at `ci / CI green`. A repository with more than one language calls one CI workflow per language
 from one job each and requires each gate (`ci / CI green` and `shell / CI green`, say).
 
@@ -77,11 +84,12 @@ row, and a test checks that the example grants every permission the workflow dec
 - **Workflow lint under `block`** needs `registry.npmjs.org` for actionlint, so the default list carries it; before that
   it was an entry every caller added by hand (issue #65).
 
-**Inputs** (41), read from `python-ci.yml`:
+**Inputs** (42), read from `python-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
 | `python-versions` | string | `["3.11", "3.12", "3.13", "3.14", "3.15"]` | JSON array of Python versions for the test matrix. The default is the CPython versions still in security support (.github/python-support.json in this repository). |
+| `pr-python-versions` | string | empty | JSON array of Python versions the `test` matrix runs on a pull request (for example `["3.11", "3.15"]`, the oldest and the newest). Empty, the default, runs `python-versions` on every event. Push, schedule and dispatch always run the full `python-versions`, so a caller wanting the full matrix weekly adds a `schedule` trigger. Every entry must be in `python-versions`; with `coverage-threshold` set, `coverage-python-version` must be an entry too. |
 | `coverage-python-version` | string | `3.13` | The matrix leg that uploads the coverage report. |
 | `install-command` | string | `python -m pip install --upgrade pip pip install -r requirements.txt` | Shell run before tests on every matrix leg. |
 | `test-command` | string | `pytest` | Shell that runs the test suite. |
