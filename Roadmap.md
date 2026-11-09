@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.34.0 (2026-11-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Add the fleet status report: fleet-status.yml and scripts/fleet_status.py (Closes #382) ([#386](https://github.com/ChiefGyk3D/git-your-ship-together/pull/386))
 - Re-pin the safo Action to v0.2.0 (closes #398) ([#399](https://github.com/ChiefGyk3D/git-your-ship-together/pull/399))
 - Cap every job at a few times its measured runtime (closes #247) ([#390](https://github.com/ChiefGyk3D/git-your-ship-together/pull/390))
 - Add a GYST-owned fixture image and a pin job for fixture verify and rescan (Refs #381) ([#388](https://github.com/ChiefGyk3D/git-your-ship-together/pull/388))
