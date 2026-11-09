@@ -59,6 +59,7 @@
 - [threat-model](Workflow-threat-model)
 - [lory-audit](Workflow-lory-audit)
 - [agent-scan](Workflow-agent-scan)
+- [token-drift](Workflow-token-drift)
 - [vendored-drift](Workflow-vendored-drift)
 - [repin](Workflow-repin)
 - [pin-comments](Workflow-pin-comments)
