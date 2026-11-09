@@ -24,6 +24,7 @@
 - [Testing and the contract](Testing-and-the-contract)
 - [Contributing and developing](Contributing-and-developing)
 - [Maintaining this wiki](Maintaining-this-wiki)
+- [Verify main](Verify-main)
 - [FAQ](FAQ)
 
 **CI**

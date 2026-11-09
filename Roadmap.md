@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.34.0 (2026-11-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Add main-verify.yml: verify the default branch head after the fact (Closes #379) ([#389](https://github.com/ChiefGyk3D/git-your-ship-together/pull/389))
 - Name what tripped a failed Trivy image scan (Closes #383) ([#384](https://github.com/ChiefGyk3D/git-your-ship-together/pull/384))
 - Make release downloads retry and stay hash-checked (refs #372) ([#373](https://github.com/ChiefGyk3D/git-your-ship-together/pull/373))
 - Rename the egress steps: drop the (EX-0001) suffix ([#377](https://github.com/ChiefGyk3D/git-your-ship-together/pull/377))
