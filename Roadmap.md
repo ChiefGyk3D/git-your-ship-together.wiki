@@ -20,20 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.33.0 (2026-11-07), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.34.0 (2026-11-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- ci: path-aware gating, live jobs on related changes plus nightly, self-caller concurrency ([#362](https://github.com/ChiefGyk3D/git-your-ship-together/pull/362))
-- Re-pin tooling: repin.sh, Dependabot template, scheduled repin.yml ([#355](https://github.com/ChiefGyk3D/git-your-ship-together/pull/355))
-- feat(wait-ci): exit 7 on a merge conflict ([#361](https://github.com/ChiefGyk3D/git-your-ship-together/pull/361))
-- Add pin-comments.yml: verify the # vX.Y.Z comment matches the pinned SHA ([#351](https://github.com/ChiefGyk3D/git-your-ship-together/pull/351))
-- security: commit-bound .gitleaksignore note (#336) and CI green gate for security-only callers (#337) ([#353](https://github.com/ChiefGyk3D/git-your-ship-together/pull/353))
-- security: drop Python 3.10 from the pip-audit and Semgrep locks ([#350](https://github.com/ChiefGyk3D/git-your-ship-together/pull/350))
-- python-ci: pr-python-versions input for a reduced PR matrix ([#349](https://github.com/ChiefGyk3D/git-your-ship-together/pull/349))
-- fix: sign and attest before the release tags move; verify after a Rekor 409 ([#288](https://github.com/ChiefGyk3D/git-your-ship-together/pull/288))
-- container-release: refusal notice names only the inputs that apply ([#348](https://github.com/ChiefGyk3D/git-your-ship-together/pull/348))
-- fix: ci-gate action could not be loaded (expression in an input description); add manifest test and live fixture jobs (Refs #331) ([#341](https://github.com/ChiefGyk3D/git-your-ship-together/pull/341))
-- container-release: opt-in skip-secret-scan-in-site-packages ([#340](https://github.com/ChiefGyk3D/git-your-ship-together/pull/340))
+Nothing yet: `main` is at v1.34.0.
 
 ## Released
 
