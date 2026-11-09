@@ -20,25 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.34.0 (2026-11-09), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.35.0 (2026-11-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- release: v1.35.0 changelog section, fresh Unreleased (Refs #401) ([#402](https://github.com/ChiefGyk3D/git-your-ship-together/pull/402))
-- Add the fleet status report: fleet-status.yml and scripts/fleet_status.py (Closes #382) ([#386](https://github.com/ChiefGyk3D/git-your-ship-together/pull/386))
-- Re-pin the safo Action to v0.2.0 (closes #398) ([#399](https://github.com/ChiefGyk3D/git-your-ship-together/pull/399))
-- Cap every job at a few times its measured runtime (closes #247) ([#390](https://github.com/ChiefGyk3D/git-your-ship-together/pull/390))
-- Add a GYST-owned fixture image and a pin job for fixture verify and rescan (Refs #381) ([#388](https://github.com/ChiefGyk3D/git-your-ship-together/pull/388))
-- Run the repository's test job with pytest-xdist (refs #306) ([#391](https://github.com/ChiefGyk3D/git-your-ship-together/pull/391))
-- repin.sh: report and optionally rewrite other copies of the old pin (refs #380) ([#385](https://github.com/ChiefGyk3D/git-your-ship-together/pull/385))
-- wait-ci: --from-protection and fail fast on a gate name that never reports ([#387](https://github.com/ChiefGyk3D/git-your-ship-together/pull/387))
-- Add main-verify.yml: verify the default branch head after the fact (Closes #379) ([#389](https://github.com/ChiefGyk3D/git-your-ship-together/pull/389))
-- Name what tripped a failed Trivy image scan (Closes #383) ([#384](https://github.com/ChiefGyk3D/git-your-ship-together/pull/384))
-- Make release downloads retry and stay hash-checked (refs #372) ([#373](https://github.com/ChiefGyk3D/git-your-ship-together/pull/373))
-- Rename the egress steps: drop the (EX-0001) suffix ([#377](https://github.com/ChiefGyk3D/git-your-ship-together/pull/377))
-- fix(repin): read workflow inputs with a GET, not a POST (#374) ([#376](https://github.com/ChiefGyk3D/git-your-ship-together/pull/376))
-- Credential-scope hardening of repin.yml ([#371](https://github.com/ChiefGyk3D/git-your-ship-together/pull/371))
-- Add token-drift.yml: vendored file vs its pin, and the pin vs its source ([#344](https://github.com/ChiefGyk3D/git-your-ship-together/pull/344))
-- Pin Dependabot's CPython to 3.14 so Atheris 3.1.0 resolves (#366) ([#368](https://github.com/ChiefGyk3D/git-your-ship-together/pull/368))
+- Harden the release-download helper and the token scope around downloaded tools (refs #403) ([#407](https://github.com/ChiefGyk3D/git-your-ship-together/pull/407))
 
 ## Released
 
