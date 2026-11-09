@@ -19,7 +19,7 @@ a caller pinned to it sees no difference.
 
 A caller looks exactly like the one on the container-release page, with the old file name in `uses:`.
 
-**Inputs** (38), read from `python-docker-release.yml`:
+**Inputs** (40), read from `python-docker-release.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -29,6 +29,8 @@ A caller looks exactly like the one on the container-release page, with the old 
 | `image-name` | string | empty | Image name under ghcr.io. Defaults to the repository name, lower-cased. |
 | `push` | boolean | `false` | Publish. False builds, tests and scans only. |
 | `tags` | string | `type=ref,event=branch type=ref,event=pr type=semver,pattern={{version}} type=semver,pattern={{major}}.{{minor}} type=semver,pattern={{major}} type=sha type=raw,value=latest,enable={{is_default_branch}}` | docker/metadata-action tag rules. |
+| `signer-identity-regexp` | string | `^https://github\.com/ChiefGyk3D/git-your-ship-together/\.github/workflows/container-release\.yml@` | Certificate identity the merge job's own signature and SBOM attestation must match (checked before the release tags move). It is validated before anything is pushed: it must start with ^https://github\.com/, name a workflow file under \.github/workflows/, end with @, and use no metacharacter except an escaped dot. The default names this reusable workflow; a fork of it sets its own. |
+| `allow-unsigned-publish` | boolean | `false` | Let a publishing run move the release tags with sign, sbom or provenance turned off. Default false: a run that would publish with any of the three off fails before it builds, so an unsigned image cannot reach latest by accident. A run that does not publish is not affected. |
 | `docker-test-command` | string | empty | Shell run against the locally built image; `$IMAGE` names it. Empty skips the check. |
 | `hadolint` | boolean | `true` | Lint the Dockerfile with hadolint before building. |
 | `hadolint-version` | string | `2.15.1` | hadolint release to download (hadolint/hadolint), without the `v`. Changing it means changing both `hadolint-sha256-*` inputs. |
