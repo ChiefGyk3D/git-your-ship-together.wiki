@@ -51,6 +51,7 @@ refuses to do.
 | Find a file, or where a kind of change lives | [Repository map](Repository-map) |
 | Control what a job may reach on the network | [Egress control](Egress-control) |
 | Fix a red run, symptom by symptom | [Troubleshooting](Troubleshooting) |
+| Know what each job normally takes and what caps it | [Job timeouts](Job-timeouts) |
 | Read the mistakes as lessons | [Lessons learned](Lessons-learned) |
 | Understand how the rules are tested | [Testing and the contract](Testing-and-the-contract) |
 | Change something, or cut a release | [Contributing and developing](Contributing-and-developing) |
