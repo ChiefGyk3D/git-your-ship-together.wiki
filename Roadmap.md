@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.33.0 (2026-11-07), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Re-pin tooling: repin.sh, Dependabot template, scheduled repin.yml ([#355](https://github.com/ChiefGyk3D/git-your-ship-together/pull/355))
 - feat(wait-ci): exit 7 on a merge conflict ([#361](https://github.com/ChiefGyk3D/git-your-ship-together/pull/361))
 - Add pin-comments.yml: verify the # vX.Y.Z comment matches the pinned SHA ([#351](https://github.com/ChiefGyk3D/git-your-ship-together/pull/351))
 - security: commit-bound .gitleaksignore note (#336) and CI green gate for security-only callers (#337) ([#353](https://github.com/ChiefGyk3D/git-your-ship-together/pull/353))

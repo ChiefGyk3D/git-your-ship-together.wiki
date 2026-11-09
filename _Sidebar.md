@@ -60,9 +60,11 @@
 - [lory-audit](Workflow-lory-audit)
 - [agent-scan](Workflow-agent-scan)
 - [vendored-drift](Workflow-vendored-drift)
+- [repin](Workflow-repin)
 - [pin-comments](Workflow-pin-comments)
 
 **Tools**
 
 - [wait-ci](Action-wait-ci)
+- [repin](Script-repin)
 - [Docs-only fast path and parallel CI](Docs-only-fast-path)
