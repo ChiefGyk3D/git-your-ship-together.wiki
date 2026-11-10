@@ -48,6 +48,7 @@ refuses to do.
 | See what is next | [Roadmap](Roadmap) |
 | Learn from it, step by step, with exercises | [Learning path](Learning-path) |
 | Choose which workflow a repository needs | [Which workflow do I need?](Which-workflow-do-I-need) |
+| Enforce pull request title conventions | [pr-title-lint](Workflow-pr-title-lint) |
 | Find a file, or where a kind of change lives | [Repository map](Repository-map) |
 | Control what a job may reach on the network | [Egress control](Egress-control) |
 | Fix a red run, symptom by symptom | [Troubleshooting](Troubleshooting) |

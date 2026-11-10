@@ -61,6 +61,7 @@
 - [lory-audit](Workflow-lory-audit)
 - [agent-scan](Workflow-agent-scan)
 - [token-drift](Workflow-token-drift)
+- [pr-title-lint](Workflow-pr-title-lint)
 - [vendored-drift](Workflow-vendored-drift)
 - [repin](Workflow-repin)
 - [pin-comments](Workflow-pin-comments)
