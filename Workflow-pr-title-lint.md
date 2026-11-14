@@ -54,7 +54,7 @@ the workflow carries it byte for byte because a reusable workflow cannot read a 
 | `allow-prefixes` | string | empty | Comma-separated prefixes allowed to bypass the pattern, for example `release:,chore(deps):`. They never bypass `max-length`. |
 | `egress-policy` | string | `block` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. |
 | `egress-policy-secretless` | string | `block` | Accepted so callers can pass the standard egress inputs; this secretless job follows this value. |
-| `allowed-endpoints` | string | `api.github.com:443 github.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The defaults are only for the egress canary. |
+| `allowed-endpoints` | string | `api.github.com:443 github.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The defaults are the hosts the job's own steps (checkout, harden-runner) reach; they stay as they were. |
 | `extra-allowed-endpoints` | string | empty | Additional space-separated host:port entries appended to `allowed-endpoints`. |
 | `timeout-minutes` | number | `5` | Job timeout. |
 

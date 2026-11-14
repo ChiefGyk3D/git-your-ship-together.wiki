@@ -58,7 +58,7 @@ Store the pipeline token as the repository secret `LORY_PIPELINE_TOKEN`.
 | `fail-on-findings` | boolean | `false` | Fail the job when Lory returns a nonzero `exit_code`. The default (false) reports the result in the job summary and as a warning and passes. A failed or malformed call fails the job either way. |
 | `request-timeout-seconds` | number | `900` | Hard limit for the whole API call (curl --max-time), in seconds. A deep audit may take a while; the job timeout must be larger. |
 | `max-response-bytes` | number | `1048576` | Largest response body accepted, in bytes. A longer body fails the job. |
-| `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only the hosts fixed in this workflow (the Lory API and what the runner and the canary need; no input adds one). This job holds a secret, so it does not follow `egress-policy-secretless`; exactly `audit` or `block`, anything else fails the job. |
+| `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only the hosts fixed in this workflow (the Lory API and what the runner needs; no input adds one). This job holds a secret, so it does not follow `egress-policy-secretless`; exactly `audit` or `block`, anything else fails the job. |
 | `timeout-minutes` | number | `30` | Job timeout. Keep it above `request-timeout-seconds`. |
 
 **Secrets** a caller may pass, by name:
@@ -100,7 +100,7 @@ the judging step deletes whole. curl starts with `--disable`, so no user curl co
 status fails the job. Every other value, including the
 branch name, reaches the shell through an environment variable. The URL is fixed in the workflow and there is no input for it,
 and curl does not follow redirects, so the token cannot be sent to another host. The egress allow-list is fixed in the workflow
-(the Lory API and what the runner and the egress canary need); no input adds a host. Because this job holds a secret it follows
+(the Lory API and what the runner needs); no input adds a host. Because this job holds a secret it follows
 `egress-policy` (exactly `audit` or `block`) and not the secretless input of security exception EX-0001.
 
 ## How it is tested

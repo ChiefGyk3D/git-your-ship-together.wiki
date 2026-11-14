@@ -49,7 +49,7 @@ needed jobs have large outputs.
 | `deliberate-skips` | string | `[]` | JSON list of job ids that may be skipped without failing the gate. Empty by default, so every skip fails it. |
 | `egress-policy` | string | `block` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001); this workflow has none, so the input is only validated. |
 | `egress-policy-secretless` | string | `block` | harden-runner egress policy for the gate job, which holds no stored secret, no OIDC token and no write-scoped token - exactly `audit` or `block`. Defaults to `block` since security exception EX-0001 was closed on 2026-11-02; see docs/security/exceptions/. Set `audit` to opt out if the defect recurs. Any other value fails the job. |
-| `allowed-endpoints` | string | `api.github.com:443 github.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The gate reaches nothing; the default is what the egress canary connects to. Wildcards are not supported. |
+| `allowed-endpoints` | string | `api.github.com:443 github.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The gate reaches nothing; the default is the harden-runner allow-list for the job's own steps (harden-runner and the runner's Actions hosts), unchanged. Wildcards are not supported. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`. Same format. |
 
 **Outputs** a caller job can read:
