@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.35.0 (2026-11-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- release: v1.36.0 changelog section, fresh Unreleased (Refs #417) ([#418](https://github.com/ChiefGyk3D/git-your-ship-together/pull/418))
 - Remove the egress canary from every reusable workflow ([#413](https://github.com/ChiefGyk3D/git-your-ship-together/pull/413))
 - Add pr-title-lint: an opt-in reusable check for pull request titles (Closes #393) ([#400](https://github.com/ChiefGyk3D/git-your-ship-together/pull/400))
 - Harden wait-ci: fail closed on a failed protection read, exact names, encoded branches (Closes #404) ([#408](https://github.com/ChiefGyk3D/git-your-ship-together/pull/408))
