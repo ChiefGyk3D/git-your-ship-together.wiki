@@ -20,10 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.36.0 (2026-11-16), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.37.0 (2026-11-25), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- Add rule, file and line output to failed secret and Semgrep scans ([#434](https://github.com/ChiefGyk3D/git-your-ship-together/pull/434))
+- Add a runs-on input to the security and DAST workflows ([#440](https://github.com/ChiefGyk3D/git-your-ship-together/pull/440))
 
 ## Released
 

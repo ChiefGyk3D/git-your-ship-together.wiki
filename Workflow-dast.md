@@ -189,6 +189,29 @@ halves are tests, because a check that only passes proves nothing. So is every w
 credential in one: each is a refused case, and the refusal is checked to print nothing it refused. `tests/test_dast.py` runs the job's steps against canned reports and against a fake `docker` that records which ZAP
 script and flags each `scan-type` produces, and this repository's `dast-live` CI job runs all of it against the real image.
 
+## Choosing the runner
+
+The `runs-on` input is a JSON string that every job reads through `fromJSON(inputs.runs-on)`, because `runs-on` takes a
+string, an array or an object: `'"ubuntu-24.04"'` (the default), `'["self-hosted","linux"]'` or
+`'{"group":"my-group","labels":["linux"]}'`. Nothing can validate it before `runs-on` resolves, so invalid JSON fails the job
+at expression time. A job that follows `egress-policy-secretless` reaches `audit` only on a GitHub-hosted runner with a label
+in the hosted list of EX-0001, so every other runner gets `block`. On a self-hosted runner `step-security/harden-runner` needs
+a StepSecurity Enterprise subscription; without one it is a no-op, so `block` is not enforced there (verified against its
+README on 2026-11-25; the workflow header has the details).
+
+A step right after harden-runner in every job enforces the trust domain: on any runner that is not GitHub-hosted the job fails unless
+`allow-self-hosted: true`, which is the caller's attestation that the runner is ephemeral, one job per VM, and isolated from
+secrets and the network. Even then, a self-hosted runner takes only `push`, `schedule`, `workflow_dispatch`, `release` and
+same-repository `pull_request` events; `merge_group`, `workflow_run`, `issue_comment`, `pull_request_target`, a fork's pull
+request, a pull request with an unnamed head repository and any unknown event fail. This keeps out code from outside the
+repository's own writers; it does not isolate the runner, so a persistent runner must not be shared with a job that holds OIDC
+or Doppler access. Secret-bearing jobs belong on GitHub-hosted runners or a distinct ephemeral trusted pool.
+
+The pinned digests and the mutation tests (`tests/test_runs_on_input.py`) catch accidental and partial changes to the egress
+policy check and the self-hosted guard. A change that edits a guarded script and its pinned digest together is stopped only by
+review, which is what `.github/CODEOWNERS` is for. Branch protection does not yet require code-owner review, so until it does
+that review is a convention, not an enforced rule.
+
 ## A minimal caller
 
 ```yaml
@@ -246,7 +269,7 @@ And the pages behind the login, signed in as a throwaway user of the same servic
       sarif-category: zap-signed-in
 ```
 
-**Inputs** (25), read from `dast.yml`:
+**Inputs** (27), read from `dast.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -275,6 +298,8 @@ And the pages behind the login, signed in as a throwaway user of the same servic
 | `allowed-endpoints` | string | `api.github.com:443 ghcr.io:443 github.com:443 pkg-containers.githubusercontent.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is the ZAP image pull (GHCR) and GitHub; ZAP itself reaches nothing. A host the service or its install command reaches goes in `extra-allowed-endpoints`. Wildcards are not supported and a newline-separated list matches nothing. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches, such as the package index its install command uses. Same format. |
 | `timeout-minutes` | number | `20` | Timeout of the scan job, which covers the install, the service start and the scan. |
+| `runs-on` | string | `"ubuntu-24.04"` | Runner for every job, as a JSON string, because `runs-on` takes a string, an array or an object: `"ubuntu-24.04"`, `["self-hosted","linux"]` or `{"group":"my-group","labels":["linux"]}`. The default parses to the label this workflow always used. Invalid JSON fails the job at expression time. Jobs that follow `egress-policy-secretless` reach `audit` only on a GitHub-hosted runner and a label in the hosted list (EX-0001); see the workflow header for how harden-runner behaves on a self-hosted runner. |
+| `allow-self-hosted` | boolean | `false` | Let these jobs run on a self-hosted runner (default false: on any runner that is not GitHub-hosted the job fails). Setting it true is the caller's attestation that the runner is ephemeral, one job per VM, and isolated from secrets and the network. Even then a self-hosted runner takes only push, schedule, workflow_dispatch, release and same-repository pull_request events. Secret-bearing jobs belong on GitHub-hosted runners or a distinct ephemeral trusted pool. |
 
 ## What it refuses to do
 
