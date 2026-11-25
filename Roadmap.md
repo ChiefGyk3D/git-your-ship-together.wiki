@@ -20,16 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.35.0 (2026-11-09), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.36.0 (2026-11-16), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- Add a gitleaks ignore for the identscan fixture findings ([#426](https://github.com/ChiefGyk3D/git-your-ship-together/pull/426))
-- release: v1.36.0 changelog section, fresh Unreleased (Refs #417) ([#418](https://github.com/ChiefGyk3D/git-your-ship-together/pull/418))
-- Remove the egress canary from every reusable workflow ([#413](https://github.com/ChiefGyk3D/git-your-ship-together/pull/413))
-- Add pr-title-lint: an opt-in reusable check for pull request titles (Closes #393) ([#400](https://github.com/ChiefGyk3D/git-your-ship-together/pull/400))
-- Harden wait-ci: fail closed on a failed protection read, exact names, encoded branches (Closes #404) ([#408](https://github.com/ChiefGyk3D/git-your-ship-together/pull/408))
-- build(deps): bump pytest from 9.1.1 to 9.2.0 ([#396](https://github.com/ChiefGyk3D/git-your-ship-together/pull/396))
-- Harden the release-download helper and the token scope around downloaded tools (refs #403) ([#407](https://github.com/ChiefGyk3D/git-your-ship-together/pull/407))
+- Add rule, file and line output to failed secret and Semgrep scans ([#434](https://github.com/ChiefGyk3D/git-your-ship-together/pull/434))
 
 ## Released
 
