@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.39.0 (2026-11-26), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Add a Dependabot template with the 7-day cooldown and audit it ([#455](https://github.com/ChiefGyk3D/git-your-ship-together/pull/455))
 - Add a bounded retry to the container-release signature verify ([#456](https://github.com/ChiefGyk3D/git-your-ship-together/pull/456))
 
 ## Released
