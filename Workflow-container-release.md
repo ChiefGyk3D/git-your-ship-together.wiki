@@ -99,7 +99,7 @@ jobs:
 - **The signing certificate names the innermost workflow.** Verify with `--certificate-identity-regexp`
   (`^https://github.com/ChiefGyk3D/git-your-ship-together/`), which matches this file and the old name alike.
 
-**Inputs** (40), read from `container-release.yml`:
+**Inputs** (42), read from `container-release.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -142,6 +142,8 @@ jobs:
 | `doppler-trusted-refs-only` | boolean | `true` | Fetch CI secrets only on the default branch, a version tag (vN.N.N) or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
 | `allowed-publish-events` | string | `push` | Comma-separated event names (`github.event_name`) from which `push` may publish. Default `push`. `*` allows every event except `pull_request` and `pull_request_target`, which never publish. Together with `require-tag-ref` this is the allow-list for pushing, signing and attesting. |
 | `require-tag-ref` | boolean | `true` | Publish only from a `refs/tags/v*` ref. `false` also allows other refs, for a caller that publishes from a branch on purpose. |
+| `runs-on` | string | `"ubuntu-24.04"` | Runner for the non-matrix jobs, as a JSON string, because `runs-on` takes a string, an array or an object: `"ubuntu-24.04"`, `["self-hosted","linux"]` or `{"group":"my-group","labels":["linux"]}`. The default parses to the label these jobs always used. Invalid JSON fails the job at expression time. The per-platform build jobs keep using their GitHub-hosted matrix runners. |
+| `allow-self-hosted` | boolean | `false` | Let these jobs run on a self-hosted runner (default false: on any runner that is not GitHub-hosted the job fails). Setting it true is the caller's attestation that the runner is ephemeral, one job per VM, and isolated from secrets and the network. Even then a self-hosted runner takes only push, schedule, workflow_dispatch, release and same-repository pull_request events. Secret-bearing jobs belong on GitHub-hosted runners or a distinct ephemeral trusted pool. |
 | `timeout-minutes` | number | `60` | Job timeout. Multi-arch builds that compile native code need a generous one. |
 
 **Secrets** a caller may pass, by name:
@@ -156,6 +158,15 @@ jobs:
 |---|---|
 | `digest` | Digest of the published image index (empty when not pushed). |
 | `image` | The GHCR image reference by digest (empty when not pushed). |
+
+## Choosing the runner
+
+`runs-on` is a JSON string that every job reads through `fromJSON(inputs.runs-on)`, because `runs-on` takes a string, an
+array or an object: `'"ubuntu-latest"'` (the default), `'["self-hosted","linux"]'` or `'{"group":"my-group","labels":["linux"]}'`.
+Invalid JSON fails the job at expression time. `allow-self-hosted` (default `false`) is the caller's attestation that a
+self-hosted runner is ephemeral, one job per VM, and isolated from secrets and the network. Without it, a step right after harden-runner in every
+job fails on any runner that is not GitHub-hosted. With it, a self-hosted runner still takes only `push`, `schedule`,
+`workflow_dispatch`, `release` and same-repository `pull_request` events. The `build` and `build-local` jobs keep their GitHub-hosted matrix runners and ignore `runs-on`.
 
 ## What it refuses to do
 

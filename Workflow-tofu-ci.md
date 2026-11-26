@@ -52,7 +52,7 @@ cloud API your plan reaches goes in `extra-allowed-endpoints`. A plan that needs
 config (or your own) holds a read-only role for it; the maintainer's first consumer still needed that role in Doppler
 before `plan-command` was set.
 
-**Inputs** (27), read from `tofu-ci.yml`:
+**Inputs** (29), read from `tofu-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -83,12 +83,23 @@ before `plan-command` was set.
 | `doppler-identity-id` | string | empty | Doppler Service Account Identity UUID for OIDC. |
 | `doppler-trusted-refs-only` | boolean | `true` | Fetch secrets only on the default branch, a version tag (vN.N.N) or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
 | `timeout-minutes` | number | `16` | Per-job timeout. |
+| `runs-on` | string | `"ubuntu-latest"` | Runner for every job, as a JSON string, because `runs-on` takes a string, an array or an object: `"ubuntu-latest"`, `["self-hosted","linux"]` or `{"group":"my-group","labels":["linux"]}`. The default parses to the label this workflow always used. Invalid JSON fails the job at expression time. Jobs that follow `egress-policy-secretless` reach `audit` only on a GitHub-hosted runner and a label in the hosted list (EX-0001); see the workflow header for how harden-runner behaves on a self-hosted runner. |
+| `allow-self-hosted` | boolean | `false` | Let these jobs run on a self-hosted runner (default false: on any runner that is not GitHub-hosted the job fails). Setting it true is the caller's attestation that the runner is ephemeral, one job per VM, and isolated from secrets and the network. Even then a self-hosted runner takes only push, schedule, workflow_dispatch, release and same-repository pull_request events. Secret-bearing jobs belong on GitHub-hosted runners or a distinct ephemeral trusted pool. |
 
 **Secrets** a caller may pass, by name:
 
 | Secret | Required | Meaning |
 |---|---|---|
 | `DOPPLER_TOKEN` | no | Doppler Service Token fallback when OIDC is not configured. |
+
+## Choosing the runner
+
+`runs-on` is a JSON string that every job reads through `fromJSON(inputs.runs-on)`, because `runs-on` takes a string, an
+array or an object: `'"ubuntu-latest"'` (the default), `'["self-hosted","linux"]'` or `'{"group":"my-group","labels":["linux"]}'`.
+Invalid JSON fails the job at expression time. `allow-self-hosted` (default `false`) is the caller's attestation that a
+self-hosted runner is ephemeral, one job per VM, and isolated from secrets and the network. Without it, a step right after harden-runner in every
+job fails on any runner that is not GitHub-hosted. With it, a self-hosted runner still takes only `push`, `schedule`,
+`workflow_dispatch`, `release` and same-repository `pull_request` events.
 
 ## What it refuses to do
 

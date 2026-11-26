@@ -42,7 +42,7 @@ also sets `codeql-languages: actions` and `pip-audit-requirements: ""` on [secur
 job's egress list, its Kali and Parrot pinning and the Fedora caveat are described on the [python-ci](Workflow-python-ci)
 page.
 
-**Inputs** (32), read from `bash-ci.yml`:
+**Inputs** (34), read from `bash-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -78,6 +78,17 @@ page.
 | `allowed-endpoints` | string | `api.github.com:443 files.pythonhosted.org:443 ghcr.io:443 github.com:443 objects.githubusercontent.com:443 pkg-containers.githubusercontent.com:443 pypi.org:443 raw.githubusercontent.com:443 registry.npmjs.org:443 release-assets.githubusercontent.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is every endpoint this workflow's jobs reach; the runner's own infrastructure needs no entry. Wildcards are not supported and a newline-separated list matches nothing. |
 | `extra-allowed-endpoints` | string | empty | Appended to `allowed-endpoints`, for hosts only this repository reaches, such as an apt repository its test install needs. Same format. |
 | `timeout-minutes` | number | `10` | Per-job timeout. |
+| `runs-on` | string | `"ubuntu-latest"` | Runner for every non-matrix job, as a JSON string because `runs-on` takes a string, an array or an object. The default preserves the label those jobs previously used. The `test` and `distro` jobs keep their existing runner matrices. |
+| `allow-self-hosted` | boolean | `false` | Let these jobs run on an attested self-hosted runner. The runner must be ephemeral, one job per VM, and isolated from secrets and the network. |
+
+## Choosing the runner
+
+`runs-on` is a JSON string that every job reads through `fromJSON(inputs.runs-on)`, because `runs-on` takes a string, an
+array or an object: `'"ubuntu-latest"'` (the default), `'["self-hosted","linux"]'` or `'{"group":"my-group","labels":["linux"]}'`.
+Invalid JSON fails the job at expression time. `allow-self-hosted` (default `false`) is the caller's attestation that a
+self-hosted runner is ephemeral, one job per VM, and isolated from secrets and the network. Without it, a step right after harden-runner in every
+job fails on any runner that is not GitHub-hosted. With it, a self-hosted runner still takes only `push`, `schedule`,
+`workflow_dispatch`, `release` and same-repository `pull_request` events. The `test` and `distro` jobs keep their runner matrices (`runners` and `distro-runners`) and ignore `runs-on`.
 
 ## What it refuses to do
 
