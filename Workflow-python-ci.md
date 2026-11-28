@@ -34,6 +34,7 @@ jobs:
     uses: ChiefGyk3D/git-your-ship-together/.github/workflows/python-ci.yml@<sha> # vX.Y.Z
     permissions:
       contents: read
+      pull-requests: read
       id-token: write   # the coverage job declares it; without this the run is a startup_failure with no check
     with:
       python-versions: '["3.12", "3.13"]'   # omit it to test every supported CPython (see below)
@@ -56,6 +57,11 @@ caller for a weekly full run. The default is empty, which changes nothing. Each 
 `coverage-threshold` set `coverage-python-version` must be an entry too; the job fails with an error otherwise. `CI green` still
 needs `test`, so a failed leg still blocks the merge. Require `ci / CI green`, not individual `Test (Python ...)` checks, since the
 legs a pull request creates differ from the ones main creates.
+
+**Skipping the tests on a docs-only pull request.** Set `skip-docs-only: true` (off by default) and a pull request that changes only
+`*.md` or `docs/**/*.md` leaves the `Test` and `Distro` jobs out; lint and the security scans still run, and `CI green` still fails
+on any failed job. Every caller grants `pull-requests: read` in its `permissions:`, whether or not it sets this input, because a
+reusable job cannot exceed the caller's grant. The classifier reads the changed files with it. See [Docs-only fast path](Docs-only-fast-path).
 
 Point branch protection at `ci / CI green`. A repository with more than one language calls one CI workflow per language
 from one job each and requires each gate (`ci / CI green` and `shell / CI green`, say).
@@ -84,12 +90,15 @@ row, and a test checks that the example grants every permission the workflow dec
 - **Workflow lint under `block`** needs `registry.npmjs.org` for actionlint, so the default list carries it; before that
   it was an entry every caller added by hand (issue #65).
 
-**Inputs** (44), read from `python-ci.yml`:
+**Inputs** (47), read from `python-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
 | `python-versions` | string | `["3.11", "3.12", "3.13", "3.14", "3.15"]` | JSON array of Python versions for the test matrix. The default is the CPython versions still in security support (.github/python-support.json in this repository). |
 | `pr-python-versions` | string | empty | JSON array of Python versions the `test` matrix runs on a pull request (for example `["3.11", "3.15"]`, the oldest and the newest). Empty, the default, runs `python-versions` on every event. Push, schedule and dispatch always run the full `python-versions`, so a caller wanting the full matrix weekly adds a `schedule` trigger. Every entry must be in `python-versions`; with `coverage-threshold` set, `coverage-python-version` must be an entry too. |
+| `skip-docs-only` | boolean | `false` | Leave the `test` and `distro` jobs out of a pull request that changes only documentation, with no per-repository edit beyond setting this. Off by default: a workflow cannot read whether its repository is private (a policy test forbids it), so the caller opts in. A new `classify` job reads the pull request's changed files from the API (never from the checkout) and says docs-only only when every path matches `docs-only-patterns` and none is under `.github/` or `never-skip-patterns`; every doubt runs the tests. Lint, workflow lint, type check and the security scans are never skipped, and `CI green` still fails on any failed job. The job holds `contents: read` and `pull-requests: read`; every caller grants both, since a reusable job cannot exceed the caller's grant. The second read lets it read the file list; without it the classifier fails closed and every job runs. |
+| `docs-only-patterns` | string | `*.md docs/**/*.md` | Newline-separated globs, anchored at the repository root (`*` stops at `/`, `**` crosses it), for the paths that make the tests unnecessary. The default is markdown only. A pattern that matches every path is refused. Used with `skip-docs-only`. |
+| `never-skip-patterns` | string | empty | Newline-separated globs that always run every job, on top of `.github/**`. Use it for a markdown file your tests read. Used with `skip-docs-only`. |
 | `coverage-python-version` | string | `3.13` | The matrix leg that uploads the coverage report. |
 | `install-command` | string | `python -m pip install --upgrade pip pip install -r requirements.txt` | Shell run before tests on every matrix leg. |
 | `test-command` | string | `pytest` | Shell that runs the test suite. |

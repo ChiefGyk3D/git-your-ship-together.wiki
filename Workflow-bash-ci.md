@@ -30,6 +30,7 @@ jobs:
     uses: ChiefGyk3D/git-your-ship-together/.github/workflows/bash-ci.yml@<sha> # vX.Y.Z
     permissions:
       contents: read
+      pull-requests: read
     with:
       shfmt-args: -i 2 -ci
       test-command: ./tests/run.sh
@@ -42,7 +43,7 @@ also sets `codeql-languages: actions` and `pip-audit-requirements: ""` on [secur
 job's egress list, its Kali and Parrot pinning and the Fedora caveat are described on the [python-ci](Workflow-python-ci)
 page.
 
-**Inputs** (34), read from `bash-ci.yml`:
+**Inputs** (37), read from `bash-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -58,6 +59,9 @@ page.
 | `shfmt-args` | string | `-i 4 -ci` | shfmt style arguments. The default is what most of the calling repositories already write; Skid-Finder and Hammunition pass `-i 2 -ci`. |
 | `shfmt-continue-on-error` | boolean | `false` | Report a formatting diff without failing the job. A migration aid, not a resting state. |
 | `test-install-command` | string | empty | Shell run before the tests, e.g. `sudo apt-get install -y bats`; empty installs nothing. |
+| `skip-docs-only` | boolean | `false` | Leave the `test` and `distro` jobs out of a pull request that changes only documentation, with no per-repository edit beyond setting this. Off by default: a workflow cannot read whether its repository is private (a policy test forbids it), so the caller opts in. A new `classify` job reads the pull request's changed files from the API (never from the checkout) and says docs-only only when every path matches `docs-only-patterns` and none is under `.github/` or `never-skip-patterns`; every doubt runs the tests. Lint, workflow lint, type check and the security scans are never skipped, and `CI green` still fails on any failed job. The job holds `contents: read` and `pull-requests: read`; every caller grants both, since a reusable job cannot exceed the caller's grant. The second read lets it read the file list; without it the classifier fails closed and every job runs. |
+| `docs-only-patterns` | string | `*.md docs/**/*.md` | Newline-separated globs, anchored at the repository root (`*` stops at `/`, `**` crosses it), for the paths that make the tests unnecessary. The default is markdown only. A pattern that matches every path is refused. Used with `skip-docs-only`. |
+| `never-skip-patterns` | string | empty | Newline-separated globs that always run every job, on top of `.github/**`. Use it for a markdown file your tests read. Used with `skip-docs-only`. |
 | `test-command` | string | empty | The shell test suite, e.g. `bats tests/` or `./tests/run.sh`; empty skips the job. |
 | `config-lint-install-command` | string | `pip install yamllint` | Installs the configuration linters for `config-lint-command`, with Python available. |
 | `config-lint-command` | string | empty | Lints the configuration kept beside the scripts, e.g. `yamllint .` or `ansible-lint`; empty skips the job. |
@@ -80,6 +84,11 @@ page.
 | `timeout-minutes` | number | `10` | Per-job timeout. |
 | `runs-on` | string | `"ubuntu-latest"` | Runner for every non-matrix job, as a JSON string because `runs-on` takes a string, an array or an object. The default preserves the label those jobs previously used. The `test` and `distro` jobs keep their existing runner matrices. |
 | `allow-self-hosted` | boolean | `false` | Let these jobs run on an attested self-hosted runner. The runner must be ephemeral, one job per VM, and isolated from secrets and the network. |
+
+**Skipping the tests on a docs-only pull request.** Set `skip-docs-only: true` (off by default) and a pull request that changes only
+`*.md` or `docs/**/*.md` leaves the `Test` and `Distro` jobs out; lint and the security scans still run, and `CI green` still fails
+on any failed job. Every caller grants `pull-requests: read` in its `permissions:`, whether or not it sets this input, because a
+reusable job cannot exceed the caller's grant. The classifier reads the changed files with it. See [Docs-only fast path](Docs-only-fast-path).
 
 ## Choosing the runner
 

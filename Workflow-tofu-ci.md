@@ -30,6 +30,7 @@ jobs:
     uses: ChiefGyk3D/git-your-ship-together/.github/workflows/tofu-ci.yml@<sha> # vX.Y.Z
     permissions:
       contents: read
+      pull-requests: read
       id-token: write   # the plan job's Doppler fetch, off pull requests only
     secrets:
       DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}   # optional fallback; unset means OIDC only
@@ -52,7 +53,7 @@ cloud API your plan reaches goes in `extra-allowed-endpoints`. A plan that needs
 config (or your own) holds a read-only role for it; the maintainer's first consumer still needed that role in Doppler
 before `plan-command` was set.
 
-**Inputs** (29), read from `tofu-ci.yml`:
+**Inputs** (32), read from `tofu-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -84,6 +85,9 @@ before `plan-command` was set.
 | `doppler-trusted-refs-only` | boolean | `true` | Fetch secrets only on the default branch, a version tag (vN.N.N) or a schedule; never on a pull request or another branch. `false` restores fetching on every same-repository run. |
 | `timeout-minutes` | number | `16` | Per-job timeout. |
 | `runs-on` | string | `"ubuntu-latest"` | Runner for every job, as a JSON string, because `runs-on` takes a string, an array or an object: `"ubuntu-latest"`, `["self-hosted","linux"]` or `{"group":"my-group","labels":["linux"]}`. The default parses to the label this workflow always used. Invalid JSON fails the job at expression time. Jobs that follow `egress-policy-secretless` reach `audit` only on a GitHub-hosted runner and a label in the hosted list (EX-0001); see the workflow header for how harden-runner behaves on a self-hosted runner. |
+| `skip-docs-only` | boolean | `false` | Leave the `test-dirs` and `test` jobs out of a pull request that changes only documentation, with no per-repository edit beyond setting this. Off by default: a workflow cannot read whether its repository is private, so the caller opts in. A new `classify` job reads the pull request's changed files from the API (never from the checkout) and says docs-only only when every path matches `docs-only-patterns` and none is under `.github/` or `never-skip-patterns`; every doubt runs the tests. Format, validate, tflint, Trivy, policy, plan and workflow lint are never skipped, and `CI green` still fails on any failed job. The job holds `contents: read` and `pull-requests: read`; every caller grants both, since a reusable job cannot exceed the caller's grant. The second read lets it read the file list; without it the classifier fails closed and every job runs. |
+| `docs-only-patterns` | string | `*.md docs/**/*.md` | Newline-separated globs, anchored at the repository root (`*` stops at `/`, `**` crosses it), for the paths that make the tests unnecessary. The default is markdown only. A pattern that matches every path is refused. Used with `skip-docs-only`. |
+| `never-skip-patterns` | string | `**/*.tf **/*.tfvars **/*.hcl **/*.lock` | Newline-separated globs that always run every job, on top of `.github/**`. The default keeps every Terraform and lock file (`.tf`, `.tfvars`, `.hcl`, which includes `.terraform.lock.hcl`, and `.lock`), so a configuration change is never skipped even when `docs-only-patterns` names its path. Used with `skip-docs-only`. |
 | `allow-self-hosted` | boolean | `false` | Let these jobs run on a self-hosted runner (default false: on any runner that is not GitHub-hosted the job fails). Setting it true is the caller's attestation that the runner is ephemeral, one job per VM, and isolated from secrets and the network. Even then a self-hosted runner takes only push, schedule, workflow_dispatch, release and same-repository pull_request events. Secret-bearing jobs belong on GitHub-hosted runners or a distinct ephemeral trusted pool. |
 
 **Secrets** a caller may pass, by name:
@@ -100,6 +104,14 @@ Invalid JSON fails the job at expression time. `allow-self-hosted` (default `fal
 self-hosted runner is ephemeral, one job per VM, and isolated from secrets and the network. Without it, a step right after harden-runner in every
 job fails on any runner that is not GitHub-hosted. With it, a self-hosted runner still takes only `push`, `schedule`,
 `workflow_dispatch`, `release` and same-repository `pull_request` events.
+
+## Skipping the tests on a docs-only pull request
+
+Set `skip-docs-only: true` (off by default) and a pull request that changes only `*.md` or `docs/**/*.md` leaves the `test-dirs`
+and `test` jobs out; format, validate, tflint, Trivy, policy and workflow lint still run, and `CI green` still fails on any
+failed job. The `never-skip-patterns` default (`**/*.tf`, `**/*.tfvars`, `**/*.hcl`, `**/*.lock`) keeps every Terraform and lock
+file on the run list, even when `docs-only-patterns` names it. Every caller grants `pull-requests: read` in its `permissions:`, whether or not it sets this input, because a
+reusable job cannot exceed the caller's grant. The classifier reads the changed files with it. See [Docs-only fast path](Docs-only-fast-path).
 
 ## What it refuses to do
 

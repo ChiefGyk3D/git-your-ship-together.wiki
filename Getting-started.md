@@ -39,6 +39,7 @@ jobs:
     uses: ChiefGyk3D/git-your-ship-together/.github/workflows/python-ci.yml@0e0cef39590d96f7c10217b969ab413e88d72024 # v1.39.0
     permissions:
       contents: read
+      pull-requests: read   # the skip-docs-only classify job lists the changed files
       id-token: write       # the coverage job asks for it; see the note below
     with:
       python-versions: '["3.12", "3.13"]'
