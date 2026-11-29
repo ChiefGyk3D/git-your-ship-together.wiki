@@ -68,6 +68,7 @@ publish).
 | `parallel-ci.yml` | [CI](Workflow-parallel-ci) | One build, checks as parallel jobs sharing it, path rules that fail closed, `CI green` |
 | `ci-gate.yml` | [CI](Workflow-ci-gate) | `CI green` over the jobs a caller hands it |
 | `token-drift.yml` | [Automation](Which-workflow-do-I-need) | Fail when a vendored file no longer matches its pin, or (opt-in) the pin no longer matches the source repository's file |
+| `node-typecheck.yml` | [Automation](Which-workflow-do-I-need) | `npm ci` with scripts off, then `tsc -p .` from one directory; fixed commands, fixed egress list |
 | `pr-title-lint.yml` | [Automation](Workflow-pr-title-lint) | Fail a pull request whose title breaks the configured pattern or length limit |
 | `vendored-drift.yml` | [Automation](Which-workflow-do-I-need) | Fail when a vendored file or its generated output no longer matches its lock |
 | `repin.yml` | [Automation](Which-workflow-do-I-need) | Scheduled: open one pin-only pull request when a caller's GYST pins are behind the latest release ([repin](Workflow-repin)) |

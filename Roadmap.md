@@ -20,13 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.39.0 (2026-11-26), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.40.0 (2026-11-28), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- ci: re-pin harden-runner v2.23.0 and create-github-app-token v3.4.0 (#464) ([#466](https://github.com/ChiefGyk3D/git-your-ship-together/pull/466))
-- Add opt-in docs-only skip to python-ci, bash-ci and tofu-ci (#460) ([#465](https://github.com/ChiefGyk3D/git-your-ship-together/pull/465))
-- Add a Dependabot template with the 7-day cooldown and audit it ([#455](https://github.com/ChiefGyk3D/git-your-ship-together/pull/455))
-- Add a bounded retry to the container-release signature verify ([#456](https://github.com/ChiefGyk3D/git-your-ship-together/pull/456))
+- Add node-typecheck reusable workflow ([#469](https://github.com/ChiefGyk3D/git-your-ship-together/pull/469))
 
 ## Released
 
