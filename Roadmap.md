@@ -20,10 +20,10 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.40.0 (2026-11-28), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.41.0 (2026-11-28), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- Add node-typecheck reusable workflow ([#469](https://github.com/ChiefGyk3D/git-your-ship-together/pull/469))
+- Use BuildKit from mirror.gcr.io by digest in setup-buildx ([#473](https://github.com/ChiefGyk3D/git-your-ship-together/pull/473))
 
 ## Released
 
