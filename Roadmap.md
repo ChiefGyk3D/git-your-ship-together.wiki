@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.41.0 (2026-11-28), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- fix: bump opentelemetry-api and wcmatch semgrep pins (#478) ([#479](https://github.com/ChiefGyk3D/git-your-ship-together/pull/479))
 - Use BuildKit from mirror.gcr.io by digest in setup-buildx ([#473](https://github.com/ChiefGyk3D/git-your-ship-together/pull/473))
 
 ## Released
