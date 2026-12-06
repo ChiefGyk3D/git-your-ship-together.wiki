@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.42.0 (2026-11-29), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Add reusable upstream-sync workflow with a first-seen hold ([#485](https://github.com/ChiefGyk3D/git-your-ship-together/pull/485))
 - Use the fixture base images from mirror.gcr.io by digest (#482) ([#483](https://github.com/ChiefGyk3D/git-your-ship-together/pull/483))
 - build(deps): bump alpine from 3.23 to 3.24 in /fixture/gyst-fixture ([#421](https://github.com/ChiefGyk3D/git-your-ship-together/pull/421))
 - build(deps): bump the actions group across 1 directory with 8 updates ([#481](https://github.com/ChiefGyk3D/git-your-ship-together/pull/481))

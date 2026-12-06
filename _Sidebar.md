@@ -64,6 +64,7 @@
 - [node-typecheck](Workflow-node-typecheck)
 - [pr-title-lint](Workflow-pr-title-lint)
 - [vendored-drift](Workflow-vendored-drift)
+- [upstream-sync](Workflow-upstream-sync)
 - [repin](Workflow-repin)
 - [pin-comments](Workflow-pin-comments)
 
