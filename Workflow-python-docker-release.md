@@ -19,7 +19,7 @@ a caller pinned to it sees no difference.
 
 A caller looks exactly like the one on the container-release page, with the old file name in `uses:`.
 
-**Inputs** (42), read from `python-docker-release.yml`:
+**Inputs** (43), read from `python-docker-release.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -48,6 +48,7 @@ A caller looks exactly like the one on the container-release page, with the old 
 | `provenance` | boolean | `true` | Record SLSA build provenance with GitHub Artifact Attestations. |
 | `trivy` | boolean | `true` | Scan the built image with Trivy and upload SARIF. |
 | `trivy-severity` | string | `CRITICAL,HIGH` | Severities Trivy reports. |
+| `trivy-limit-severities-for-sarif` | boolean | `false` | Limit SARIF findings to trivy-severity. |
 | `trivy-exit-code` | string | `1` | Trivy exit code when findings exist. "1" (the default) makes findings fail the job; "0" reports only. |
 | `trivy-ignore-unfixed` | boolean | `true` | Skip advisories that have no fix in the distribution, so they do not block the gate. |
 | `skip-secret-scan-in-site-packages` | boolean | `false` | Suppress ALL Trivy secret findings (every secret rule, not one rule id) from files under three image roots only: usr/lib[64], usr/local/lib[64] and opt/venv/lib, each pythonX.Y/site-packages. Reason: a package's docstring text can match a secret rule (the anthropic SDK's text about an API enum value matches gcp-service-account) when nothing is a credential and no fixed version exists. Trivy still reads those files (this is not a performance boundary) and only secret findings are affected: the vulnerability scan, severity, ignore-unfixed and exit code are unchanged. A real secret shipped inside a dependency under those roots will NOT be detected (a supply-chain tradeoff); secrets at every other path are still found. |

@@ -23,6 +23,8 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.43.0 (2026-12-06), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Add an opt-in limit-severities-for-sarif input to container-release (#496) ([#497](https://github.com/ChiefGyk3D/git-your-ship-together/pull/497))
+- build(deps-dev): bump cyclonedx-python-lib from 11.12.0 to 11.13.0 ([#488](https://github.com/ChiefGyk3D/git-your-ship-together/pull/488))
 - Document the upstream-sync planning behavior ([#487](https://github.com/ChiefGyk3D/git-your-ship-together/pull/487))
 
 ## Released
