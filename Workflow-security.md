@@ -131,12 +131,13 @@ jobs:
   existing caller is unchanged. The value must be exactly `true` or `false`: a new always-running job, `advanced-security-check`,
   fails the call, loudly, on anything else (`False`, empty, a typo). It is not a gate: the scans do not wait for it and run as before, so a check that fails for another reason (a flaky canary) never switches a scan off. Only the literal `false` (any casing) skips CodeQL and dependency review; any other bad value runs them and still fails the check. Do not mask that red run: `continue-on-error` on the calling job, or a downstream aggregator that treats a skipped or failed called workflow as success, hides it.
 - **Semgrep suppression** is partly unsettled (issue #83); see the scanning page.
-- **The Actions allow-list** needs subdirectory forms for `github/codeql-action/init` and `snyk/actions/setup`; see
+- **Snyk CLI is pinned and installed without `sudo`.** `snyk/actions/setup` ran `sudo` (blocked by `harden-runner` `disable-sudo: true`) and downloaded `latest` without a hash check (issue #508). `security.yml` now downloads the pinned `snyk/cli` binary via `fetch_release`, verifies its SHA-256, and puts it on `PATH` under `$RUNNER_TEMP/snyk-bin`.
+- **The Actions allow-list** needs subdirectory forms for `github/codeql-action/init` (and `snyk/actions/setup` stays listed until older callers re-pin); see
   [The baseline and the weekly audit](Baseline-and-the-weekly-audit).
 - **Scorecard findings** are filed as issues weekly; one open item (#87) is a `pip install` in this workflow not yet
   pinned by hash.
 
-**Inputs** (44), read from `security.yml`:
+**Inputs** (47), read from `security.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -171,6 +172,9 @@ jobs:
 | `snyk` | boolean | `false` | Run Snyk Code and Snyk Open Source. Needs SNYK_TOKEN in the Doppler config. |
 | `snyk-on` | string | `schedule` | When the Snyk job runs. `schedule` (default) runs it on the weekly schedule and on workflow_dispatch only; `push` also runs it on every push to the default branch and every tag. Snyk's free plan meters tests per month (one Snyk Code test and one Snyk Open Source test per run) across every repository on the account, and ten repositories on `push` used the month's Code tests in a day (measured 2026-10-04, 34 runs). Weekly across the same ten is about a tenth of that. Never on a pull request in either mode. |
 | `snyk-install-command` | string | empty | Shell that installs the project's dependencies for Snyk Open Source when `pip-audit-requirements` is empty, for a repository that declares them in `pyproject.toml` and keeps no lock (`pip install .`, `pip install .[all]`). Snyk then scans a freeze of the result, written over `pyproject.toml` in the checkout so the SARIF names the file that declares the dependencies. Empty with an empty `pip-audit-requirements` leaves Snyk's own discovery, which reads no PEP 621 `pyproject.toml` and ends in a "nothing to scan" warning. |
+| `snyk-version` | string | `1.1309.1` | Snyk CLI release to download (snyk/cli), without the `v`. Changing it means changing both `snyk-sha256-*` inputs. |
+| `snyk-sha256-amd64` | string | `728976a87371c5c631bd51a2d6f7d8dfcdcb59033cb020894c2ea85acb498d15` | SHA-256 of the `snyk-linux` (amd64) binary for `snyk-version`. |
+| `snyk-sha256-arm64` | string | `f24207b461e084421101b2dab14911dae81c1f4436f726f5f244c8da7df02cf0` | SHA-256 of the `snyk-linux-arm64` (arm64) binary for `snyk-version`. |
 | `scorecard` | boolean | `false` | Run OpenSSF Scorecard and publish the result. Runs only on the default branch (push or schedule). |
 | `python-version` | string | `3.13` | Python for pip-audit and Snyk. |
 | `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
