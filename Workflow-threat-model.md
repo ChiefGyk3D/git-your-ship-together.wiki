@@ -13,7 +13,7 @@ there is none) before AI-facing work is built; this workflow is the half that ch
 
 | Check | When | Fails on |
 |---|---|---|
-| The model | Every run | Not a v2 model, duplicate ids, a flow to a cell that does not exist, no trust boundary, no flow, no threat, a bad or `TBD` severity, a bad status, `Mitigated` with no mitigation text, a stale `threatTop`; a `required-topics` entry no threat covers; an `Open` threat at or above `fail-on-open-severity` |
+| The model | Every run | Invalid v2 model, duplicate IDs, a flow to a missing cell, no trust boundary, no flow, no threat, invalid severity or status, `TBD` severity on an `Open` or `Mitigated` threat, missing mitigation text on a `Mitigated` threat, a stale `threatTop`, missing required topics or taxonomy tags, or an `Open` threat at or above `fail-on-open-severity` |
 | The change | Pull requests, when `ai-paths` is set | A changed file matches `ai-paths`, no changed file matches `model-glob`, and the description has no `threat-model: n/a - <reason>` line |
 
 ## A minimal caller
@@ -38,14 +38,47 @@ jobs:
 Author the model in Threat Dragon (the desktop app or the web app), save it as `docs/threat-model/<name>.threat-dragon.json`, and
 commit it. The first run tells you what the file still lacks.
 
-**Inputs** (10), read from `threat-model.yml`:
+## Model paths and coverage
+
+Keep each model at or below 5 MiB. The validator rejects duplicate JSON keys at any depth. Use repository-relative
+patterns without `..`. Each matching path component must be a regular file or directory. A symlink encountered
+during expansion fails the check, even when `require-model` is false.
+
+All `model-glob` patterns share the same limits. The validator searches up to 32 directories deep below the
+repository root, examines up to 10,000 directory entries and queues up to 20,000 pairs of directory and
+remaining pattern in total. Repeated scans and skipped entries count toward the entry limit. Exceeding any
+limit fails the check even when `require-model` is false. Narrow broad patterns such as `**/*.json` to the
+directory that holds your models.
+
+Only `Mitigated` threats require nonblank `mitigation` text to pass model validation. An `Open` threat can leave
+it blank and still count toward topic and taxonomy coverage. A `NotApplicable` threat can use `TBD` severity
+and leave `mitigation` blank, but it counts toward coverage only with a written reason in `mitigation`.
+
+`required-topics` looks for each comma-separated phrase within a single threat's title, type, description or
+mitigation, ignoring case.
+
+Set `require-taxonomy: STRIDE, ATLAS, LLM` to check all three, or select a subset. Separate names with commas or
+newlines. Names and tags are case-insensitive. Different threats across the selected files can provide coverage.
+The default leaves taxonomy checks off.
+
+| Name | What counts |
+|---|---|
+| `STRIDE` | A threat type of Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, or Elevation of Privilege |
+| `ATLAS` | A MITRE ATLAS technique or subtechnique tag such as `AML.T0051` or `AML.T0051.001` |
+| `LLM` | An OWASP LLM tag from `LLM01` through `LLM10` |
+
+The validator checks ATLAS and LLM tag syntax in the title, type, description, or mitigation. Reviewers verify that
+the tags describe the threat and that each justification fits the system.
+
+**Inputs** (11), read from `threat-model.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
 | `model-glob` | string | `docs/threat-model/*.threat-dragon.json` | Threat Dragon model files, space-separated globs relative to the repository root (`**` crosses directories). |
 | `require-model` | boolean | `true` | Fail when no file matches `model-glob`. Turn it off only while a repository has no AI surface yet and is trying the workflow. |
 | `ai-paths` | string | empty | Globs, space- or newline-separated, of the files that make up the AI surface (prompts, tool and agent configs, model clients). On a pull request, a change to one needs a model change or a `threat-model: n/a - <reason>` line in the description. Empty turns the pull request rule off. |
-| `required-topics` | string | empty | Comma-separated topics (for example `prompt injection, data leakage`); each must appear, case-insensitively, in the title, type, description or mitigation of some threat in the model. Empty requires none. |
+| `required-topics` | string | empty | Comma-separated topics to find in threat titles, types, descriptions or mitigations, ignoring case. NotApplicable counts only with a reason in mitigation. |
+| `require-taxonomy` | string | empty | Comma- or newline-separated names (STRIDE, ATLAS, LLM). Require each taxonomy to appear at least once across the selected models. Empty requires none. |
 | `fail-on-open-severity` | string | `none` | Fail when a threat with status Open has this severity or higher - `High`, `Medium`, `Low` or `none`. A model that records an unmitigated High is honest; this input is for a repository that will not ship one. |
 | `egress-policy` | string | `audit` | harden-runner egress policy for every job - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
 | `egress-policy-secretless` | string | `block` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `block` since security exception EX-0001 (GitHub-hosted runners in westus2 broke harden-runner `block`) was closed on 2026-11-02 after harden-runner v2.22.3 passed on westus2; see docs/security/exceptions/. Every job still has the default read-only job token. Set `audit` to opt out if the defect recurs. Any other job follows `egress-policy`. Any other value fails the job. |

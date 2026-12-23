@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.44.0 (2026-12-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Harden AI threat-model and agent-scan workflows and add GYST model (#513) ([#525](https://github.com/ChiefGyk3D/git-your-ship-together/pull/525))
 - Drop suppressed Semgrep findings before code scanning upload (#522) ([#521](https://github.com/ChiefGyk3D/git-your-ship-together/pull/521))
 - build(deps-dev): bump pytest-xdist from 3.8.0 to 3.9.0 ([#518](https://github.com/ChiefGyk3D/git-your-ship-together/pull/518))
 - build(deps-dev): bump ruff from 0.17.6 to 0.17.7 ([#517](https://github.com/ChiefGyk3D/git-your-ship-together/pull/517))
