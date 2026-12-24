@@ -20,23 +20,11 @@ repository and the issue tracker are right and this page has a bug.
 
 ## Unreleased
 
-Generated from git: the merges to `main` since v1.44.0 (2026-12-09), newest first. Nothing here is
+Generated from git: the merges to `main` since v1.45.0 (2026-12-24), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
-- Enable Python CodeQL and strict tool-lock audit in security-self.yml (#510) ([#533](https://github.com/ChiefGyk3D/git-your-ship-together/pull/533))
-- Bump filelock across tool locks with 7-day cooldown (#492) ([#532](https://github.com/ChiefGyk3D/git-your-ship-together/pull/532))
-- Harden Doppler secret scoping, runner guards, and lory-audit egress (#509) ([#534](https://github.com/ChiefGyk3D/git-your-ship-together/pull/534))
-- Enforce block egress-policy defaults on measured workflows and security-self.yml (#511) ([#516](https://github.com/ChiefGyk3D/git-your-ship-together/pull/516))
-- Harden baseline audit checks and selected-actions policy (#512) ([#531](https://github.com/ChiefGyk3D/git-your-ship-together/pull/531))
-- Harden pre-commit Gitleaks hook cache and runtime execution (#523) ([#529](https://github.com/ChiefGyk3D/git-your-ship-together/pull/529))
-- Add optional coverage-test-command input to python-ci ([#528](https://github.com/ChiefGyk3D/git-your-ship-together/pull/528))
-- Add non-secret credential schedule and audit expiry reminders (#514) ([#524](https://github.com/ChiefGyk3D/git-your-ship-together/pull/524))
-- Harden AI threat-model and agent-scan workflows and add GYST model (#513) ([#525](https://github.com/ChiefGyk3D/git-your-ship-together/pull/525))
-- Drop suppressed Semgrep findings before code scanning upload (#522) ([#521](https://github.com/ChiefGyk3D/git-your-ship-together/pull/521))
-- build(deps-dev): bump pytest-xdist from 3.8.0 to 3.9.0 ([#518](https://github.com/ChiefGyk3D/git-your-ship-together/pull/518))
-- build(deps-dev): bump ruff from 0.17.6 to 0.17.7 ([#517](https://github.com/ChiefGyk3D/git-your-ship-together/pull/517))
-- Replace snyk/actions/setup with pinned Snyk CLI download (#508) ([#515](https://github.com/ChiefGyk3D/git-your-ship-together/pull/515))
-- build(deps-dev): bump cyclonedx-python-lib from 11.13.0 to 11.14.0 ([#501](https://github.com/ChiefGyk3D/git-your-ship-together/pull/501))
+- Fix 8 Python CodeQL alerts in tests (#104-#111) (Closes #536) ([#538](https://github.com/ChiefGyk3D/git-your-ship-together/pull/538))
+- build(deps): bump library/alpine in /fixture/gyst-fixture ([#490](https://github.com/ChiefGyk3D/git-your-ship-together/pull/490))
 
 ## Released
 
