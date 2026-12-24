@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.44.0 (2026-12-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Harden pre-commit Gitleaks hook cache and runtime execution (#523) ([#529](https://github.com/ChiefGyk3D/git-your-ship-together/pull/529))
 - Add optional coverage-test-command input to python-ci ([#528](https://github.com/ChiefGyk3D/git-your-ship-together/pull/528))
 - Add non-secret credential schedule and audit expiry reminders (#514) ([#524](https://github.com/ChiefGyk3D/git-your-ship-together/pull/524))
 - Harden AI threat-model and agent-scan workflows and add GYST model (#513) ([#525](https://github.com/ChiefGyk3D/git-your-ship-together/pull/525))
