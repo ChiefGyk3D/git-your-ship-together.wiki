@@ -71,7 +71,7 @@ jobs:
       install-command: pip install -e ".[parse]"   # only when the default is not enough
 ```
 
-**Inputs** (13), read from `python-fuzz.yml`:
+**Inputs** (14), read from `python-fuzz.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -83,6 +83,7 @@ jobs:
 | `max-len` | number | `4096` | Longest input libFuzzer generates, in bytes (-max_len). |
 | `install-command` | string | `pip install -e .` | Shell that installs the project under test, run before Atheris is installed. Callers that need extras override it, e.g. `pip install -e ".[parse]"`. |
 | `runner` | string | `ubuntu-24.04` | Runner label. Must be x86_64 Linux; Atheris publishes no aarch64 wheel and no sdist. |
+| `allow-self-hosted` | boolean | `false` | Let this job run on a self-hosted runner (default false: on any runner that is not GitHub-hosted the job fails). Setting it true is the caller's attestation that the runner is ephemeral, one job per VM, and isolated from secrets and the network. Even then a self-hosted runner takes only push, schedule, workflow_dispatch, release and same-repository pull_request events. |
 | `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only `allowed-endpoints` and `extra-allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
 | `egress-policy-secretless` | string | `block` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `block` since security exception EX-0001 (GitHub-hosted runners in westus2 broke harden-runner `block`) was closed on 2026-11-02 after harden-runner v2.22.3 passed on westus2; see docs/security/exceptions/. Every job still has the default read-only job token. Set `audit` to opt out if the defect recurs. Any other job follows `egress-policy`. Any other value fails the job. |
 | `allowed-endpoints` | string | `api.github.com:443 files.pythonhosted.org:443 github.com:443 objects.githubusercontent.com:443 pypi.org:443 release-assets.githubusercontent.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is every endpoint this workflow reaches; the runner's own infrastructure needs no entry. Wildcards are not supported and a newline-separated list matches nothing. |

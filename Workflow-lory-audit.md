@@ -5,9 +5,8 @@ pipeline scan API, and reports the result in the job summary. It makes one HTTPS
 `contents: read`.
 
 **When to use it.** For scheduled and on-demand deep dives only: a monthly run of the highest-priority targets, plus a manual
-run before a release or after a big change. It is not a per-pull-request gate and it must not become a required check unless the
-repository owner decides so. A deep audit is slow and the vendor's rate limits are unknown, so a trigger on every push or pull request is the wrong
-shape.
+run before a release or after a big change. It is not a per-pull-request gate. The workflow accepts only `schedule` and
+`workflow_dispatch` on the default branch.
 
 ## What is known and what is not
 
@@ -58,7 +57,7 @@ Store the pipeline token as the repository secret `LORY_PIPELINE_TOKEN`.
 | `fail-on-findings` | boolean | `false` | Fail the job when Lory returns a nonzero `exit_code`. The default (false) reports the result in the job summary and as a warning and passes. A failed or malformed call fails the job either way. |
 | `request-timeout-seconds` | number | `900` | Hard limit for the whole API call (curl --max-time), in seconds. A deep audit may take a while; the job timeout must be larger. |
 | `max-response-bytes` | number | `1048576` | Largest response body accepted, in bytes. A longer body fails the job. |
-| `egress-policy` | string | `audit` | harden-runner egress policy - `audit` logs outbound connections, `block` allows only the hosts fixed in this workflow (the Lory API and what the runner needs; no input adds one). This job holds a secret, so it does not follow `egress-policy-secretless`; exactly `audit` or `block`, anything else fails the job. |
+| `egress-policy` | string | `block` | harden-runner egress policy - `block` (default) allows only the hosts fixed in this workflow (the Lory API and what the runner needs; no input adds one), `audit` logs outbound connections. This job holds a secret, so it does not follow `egress-policy-secretless`; exactly `audit` or `block`, anything else fails the job. |
 | `timeout-minutes` | number | `30` | Job timeout. Keep it above `request-timeout-seconds`. |
 
 **Secrets** a caller may pass, by name:
@@ -100,20 +99,20 @@ the judging step deletes whole. curl starts with `--disable`, so no user curl co
 status fails the job. Every other value, including the
 branch name, reaches the shell through an environment variable. The URL is fixed in the workflow and there is no input for it,
 and curl does not follow redirects, so the token cannot be sent to another host. The egress allow-list is fixed in the workflow
-(the Lory API and what the runner needs); no input adds a host. Because this job holds a secret it follows
-`egress-policy` (exactly `audit` or `block`) and not the secretless input of security exception EX-0001.
+(the Lory API and what the runner needs); no input adds a host. Because this job holds a secret it follows `egress-policy` (default `block`, exactly `audit` or `block`) and not the secretless input of security exception EX-0001. The workflow also refuses to run outside `schedule` or `workflow_dispatch` on the default branch.
 
 ## How it is tested
 
-This repository cannot call the workflow on its own pull requests: it needs a vendor token and would call a third party on every
-run. `tests/test_lory_audit.py` instead extracts the two shell scripts from the YAML and runs them as shipped against a stub
+`tests/test_lory_audit.py` runs the event and ref check from the YAML under Bash. It also tests the call and judging scripts with a stub
 `curl`: a valid pass, a valid nonzero result in advisory and blocking mode, an HTTP error, a timeout, a non-JSON body, a missing,
 string, float, boolean or duplicated `exit_code`, and an oversize body. It also holds the structure: one trigger, `contents: read`,
 the token in one step, no `${{ }}` in any script.
 
 ## What it refuses to do
 
-It never passes on a call that failed, timed out, came back too large or returned something it cannot read. It does not run on
-pull requests unless a caller wires it to them, and it is not a required check. It does not upload, print or keep the response, check out the repository, write
+The workflow always refuses `pull_request`, `pull_request_target` and every other event except `schedule` and
+`workflow_dispatch`. It also refuses tags and branches other than the default branch, even for manual runs.
+It never passes on a call that failed, timed out, came back too large or returned something it cannot read.
+It does not upload, print or keep the response, check out the repository, write
 anything back, open issues, or follow anything the response says. It cannot tell whether a finding is real, and it does not
 read `.lory/config.yml`.

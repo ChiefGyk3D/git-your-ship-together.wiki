@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.44.0 (2026-12-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Harden Doppler secret scoping, runner guards, and lory-audit egress (#509) ([#534](https://github.com/ChiefGyk3D/git-your-ship-together/pull/534))
 - Enforce block egress-policy defaults on measured workflows and security-self.yml (#511) ([#516](https://github.com/ChiefGyk3D/git-your-ship-together/pull/516))
 - Harden baseline audit checks and selected-actions policy (#512) ([#531](https://github.com/ChiefGyk3D/git-your-ship-together/pull/531))
 - Harden pre-commit Gitleaks hook cache and runtime execution (#523) ([#529](https://github.com/ChiefGyk3D/git-your-ship-together/pull/529))
