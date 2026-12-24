@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.44.0 (2026-12-09), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Enable Python CodeQL and strict tool-lock audit in security-self.yml (#510) ([#533](https://github.com/ChiefGyk3D/git-your-ship-together/pull/533))
 - Bump filelock across tool locks with 7-day cooldown (#492) ([#532](https://github.com/ChiefGyk3D/git-your-ship-together/pull/532))
 - Harden Doppler secret scoping, runner guards, and lory-audit egress (#509) ([#534](https://github.com/ChiefGyk3D/git-your-ship-together/pull/534))
 - Enforce block egress-policy defaults on measured workflows and security-self.yml (#511) ([#516](https://github.com/ChiefGyk3D/git-your-ship-together/pull/516))
