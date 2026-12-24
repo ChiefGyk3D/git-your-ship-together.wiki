@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.45.0 (2026-12-24), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- build(deps): bump library/python from `a2b82f3` to `03d49e0` in /fixture ([#502](https://github.com/ChiefGyk3D/git-your-ship-together/pull/502))
 - Pin pypa/gh-action-pypi-publish to v1.14.3 (#463) ([#537](https://github.com/ChiefGyk3D/git-your-ship-together/pull/537))
 - Fix 8 Python CodeQL alerts in tests (#104-#111) (Closes #536) ([#538](https://github.com/ChiefGyk3D/git-your-ship-together/pull/538))
 - build(deps): bump library/alpine in /fixture/gyst-fixture ([#490](https://github.com/ChiefGyk3D/git-your-ship-together/pull/490))
