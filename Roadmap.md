@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.45.0 (2026-12-24), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Parallelize ci.yml with 8 balanced test shards and 7 dast-live groups (#547) ([#550](https://github.com/ChiefGyk3D/git-your-ship-together/pull/550))
 - Validate doppler-secrets required input strictly (#436) ([#544](https://github.com/ChiefGyk3D/git-your-ship-together/pull/544))
 - Add HTTP status and safe error diagnostics to doppler-secrets (#427) ([#545](https://github.com/ChiefGyk3D/git-your-ship-together/pull/545))
 - Test composite actions outside .github/actions for buildx pins (#475) ([#543](https://github.com/ChiefGyk3D/git-your-ship-together/pull/543))
