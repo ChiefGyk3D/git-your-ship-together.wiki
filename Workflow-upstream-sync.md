@@ -9,7 +9,7 @@ trusting the newest tag on the day it appears: a tag can be moved, a release can
 a repository that rebuilds two stylesheets from a pinned upstream. The watcher is generic: a pin file, a tag filter and your own
 build command.
 
-**Inputs** (17), read from `upstream-sync.yml`:
+**Inputs** (18), read from `upstream-sync.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -24,7 +24,8 @@ build command.
 | `branch-prefix` | string | `upstream/` | Prefix of the pull request branch, `<prefix><tag>`, one to three directory names ending in a slash. A leftover branch of that name with no open pull request is replaced, so keep this namespace for the job. |
 | `pr-title-template` | string | `Update {repo} to {tag}` | Title of the pull request and its commit. Plain text; `{tag}` and `{repo}` are replaced. At most 200 characters. |
 | `runner` | string | `ubuntu-24.04` | The runner label for all three jobs. Only the GitHub-hosted Linux labels `ubuntu-22.04`, `ubuntu-22.04-arm`, `ubuntu-24.04`, `ubuntu-24.04-arm` and `ubuntu-latest` are accepted, because a runner that is reused between jobs could carry state from the build job into the publishing job. Anything else fails the first step. |
-| `require-protected-record` | boolean | `true` | An update needs the `upstream-seen` branch to exist and be protected (GitHub reports it protected). Otherwise the first sight is recorded as usual but the run never opens a pull request and warns you to protect the branch like the default branch (no force pushes, restricted pushes). The hold is only as good as the record it is measured from. Setting false is not recommended. |
+| `require-protected-record` | boolean | `true` | An update needs the `upstream-seen` branch to exist, be reported protected by GitHub, and have active branch ruleset rules enforcing both `deletion` and `non_fast_forward` (checked with `contents: read`; classic branch protection alone cannot be verified with `contents: read`). Otherwise the first sight is recorded as usual, the run holds, and warns you to protect the branch with a ruleset. Setting false is not recommended. |
+| `refresh-stale-pr` | boolean | `false` | Opt in to updating an existing open pull request of this job when a moved tag's new commit finishes its hold. Default false fails closed in `plan` and asks you to close the stale pull request. When true, the job refreshes only when a single open pull request of this repository uses the branch, it was opened by this job, its head matches the branch tip, and both commit metadata and authenticated repository activity confirm `github-actions[bot]` pushed that tip; it rechecks immediately before pushing with `--force-with-lease`. |
 | `dry-run` | boolean | `false` | Plan, build and check, but write nothing - no record on `upstream-seen`, no branch, no pull request. For trying a caller out. The only way to run from an event other than a schedule or a manual start on the default branch, and then only the plan runs. |
 | `egress-policy` | string | `block` | harden-runner egress policy of the `build` job only - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. The jobs that hold a token (`plan`, `publish`) are always block with a fixed allow-list; no input changes that. |
 | `allowed-endpoints` | string | `api.github.com:443 github.com:443` | harden-runner allow-list of the `build` job only, space-separated host:port entries. The default is what the checkout needs; wildcards are not supported. Hosts your build reaches go in `extra-allowed-endpoints`. |
@@ -52,12 +53,7 @@ edited it. An entry whose `first_seen` is in the future (more than five minutes 
 published that release is not believable: the job prints a `::warning::`, records the tag again with the time of this run and
 holds again.
 
-**Protect the `upstream-seen` branch like the default branch** (no force pushes, pushes restricted to the Actions bot and the
-administrators, no deletion). The sanity check above catches an implausible date, not a plausible one: anyone who can rewrite
-that branch can shorten a hold. So this is a precondition, not advice: with `require-protected-record` (default `true`) the
-job opens a pull request only when GitHub reports the branch protected. When the branch does not exist yet or is not
-protected, the first sight is recorded as usual, the run stays a hold and prints a `::warning::` saying to protect the branch
-and run again. `require-protected-record: false` opts out; that is not recommended.
+**Protect the `upstream-seen` branch with an active repository or organization branch ruleset** that enforces both `deletion` (no branch deletion) and `non_fast_forward` (no force pushes), and keep bypass actors limited to administrators and the job. The sanity check above catches an implausible date, not a plausible one: anyone who can rewrite or delete that branch can shorten a hold. So this is a precondition, not advice: with `require-protected-record` (default `true`), the `plan` job checks both `GET /repos/{owner}/{repo}/branches/upstream-seen` (`protected: true`) and `GET /repos/{owner}/{repo}/rules/branches/upstream-seen` (active rules include both `deletion` and `non_fast_forward`), both within `contents: read`. Classic branch protection alone cannot be verified with `contents: read` (its force-push and deletion flags require repository administration read access), and ruleset bypass actor lists are not exposed to `contents: read`. When the branch does not exist yet, is not protected, or lacks active `deletion` and `non_fast_forward` rules, the first sight is recorded as usual, the run stays a hold, and it prints a `::warning::` saying what is missing; unexpected or truncated API answers fail the plan closed. `require-protected-record: false` opts out; that is not recommended.
 
 ## What the job pins
 
@@ -84,12 +80,25 @@ and `sha` and leaves everything else as it was. Your build command reads the pin
 The record is written only by `publish`, so a build that fails still leaves the first sight on record. Only the pull
 request of this repository's own Actions bot for the branch counts as already open; one from a fork or by another author does
 not suppress an update. A branch left by an earlier run is reused, never removed: only when no pull request of this repository uses
-it, whoever opened it, and only when its tip was created by the job, it is updated with a lease on the tip that was just
-inspected (`--force-with-lease`), so a branch that moved in the meantime fails the push instead of being overwritten. In every
-other case the job fails with a plain message and changes nothing. If an open pull request of this job proposes an older commit
-for a moved tag, the plan fails once the new commit's hold has ended and an update is planned (not on the run that first records
-the move), and tells you to close it; the next run can propose the new commit. The job does not refresh the
-open pull request automatically.
+it, whoever opened it, its tip was authored by this job's bot identity, and the latest authenticated repository activity
+(`GET /repos/{owner}/{repo}/activity?ref=refs/heads/<branch>&per_page=100`, readable with `contents: read`) confirms `github-actions[bot]`
+pushed that exact commit SHA (blocking spoofed commit author metadata), it is rechecked immediately before the push (confirming no
+open pull request appeared, the tip has not moved, and authenticated bot push ownership still holds) and updated with a lease on
+that inspected tip (`--force-with-lease`), so a branch that moved or gained a pull request in the meantime fails instead of being
+overwritten. New branch pushes also run a final open-pull-request recheck immediately before `git push`. Because GitHub does not
+provide an atomic server-side "push only if no pull request exists for this head" check (`--force-with-lease` locks only the ref
+SHA), a narrow race window still exists if someone manually opens a pull request on a bot-pushed leftover branch between the final
+API check and the push; keep `branch-prefix` (default `upstream/`) strictly reserved for this job, use a caller `concurrency`
+group (`cancel-in-progress: false`), and optionally restrict human pushes or branch creation under `<branch-prefix>*` with a
+repository branch ruleset. In every other case the job fails with a plain message and changes nothing. If an open pull request of
+this job proposes an older commit for a moved tag, the plan fails closed by default once the new commit's hold has ended and an
+update is planned (not on the run that first records the move), and tells you to close it so the next run can propose the new
+commit. Setting `refresh-stale-pr: true` (default `false`) opts in to refreshing that stale pull request after the new commit's
+hold ends, and only when a single open pull request of this repository uses the branch, it was opened by this job, its head
+matches the branch tip, that tip was authored by this job, and the latest authenticated repository activity confirms
+`github-actions[bot]` pushed that exact tip SHA (any human commit, spoofed bot author, or second open pull request fails closed).
+Before the leased push, `publish` rechecks those exact conditions against the planned pull request number and inspected tip,
+pushes with `--force-with-lease`, and updates the pull request title and body with `PATCH`.
 
 Only the build job follows your `egress-policy`, `allowed-endpoints` and `extra-allowed-endpoints`: list the hosts your build
 reaches there. The `plan` and `publish` jobs hold tokens, so they are always `block` with a fixed list (`api.github.com`,
@@ -161,8 +170,4 @@ branch, to run them. The script is `scripts/upstream_sync.py`, standard library 
 
 ## What it refuses to do
 
-It never merges, never runs your commands in the job that holds the write token, never pushes to the default branch, never deletes a branch, never forces a push except with a lease on the tip it inspected, and never touches a branch other than `upstream-seen` and
-its own pull request branch. It opens no pull request for a tag it has not watched for the whole hold, for a tag that moved, for
-a tag that moved while it ran, for a build or check that failed, or when an input does not match its pattern. It never starts
-the hold from a git date or a release date. A reusable workflow cannot declare `concurrency`, so give the caller a group of its own
-(the minimal caller above has one).
+It never merges, never runs your commands in the job that holds the write token, never pushes to the default branch, never deletes a branch, never forces a push except with a lease on the tip it inspected (and rechecked right before pushing), never refreshes a stale pull request unless `refresh-stale-pr: true` is set and the branch tip is still owned solely by this job, and never touches a branch other than `upstream-seen` and its own pull request branch. It opens no pull request for a tag it has not watched for the whole hold, for a tag that moved, for a tag that moved while it ran, for a build or check that failed, or when an input does not match its pattern. It never starts the hold from a git date or a release date. A reusable workflow cannot declare `concurrency`, so give the caller a group of its own (the minimal caller above has one).
