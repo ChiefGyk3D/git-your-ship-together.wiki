@@ -19,7 +19,7 @@ exist. See [Why GYST exists](Why-GYST-exists).
 | `typecheck` | `contents: read` | Only when `typecheck-command` is set; part of the gate |
 | `workflow-lint` | `contents: read` | actionlint and zizmor over *your* `.github/workflows`; turn off on one job when another already runs it |
 | `test` | `contents: read`, **no OIDC token** | Runs your tests and everything they import. It never holds a token, because that code could mint one |
-| `distro` | `contents: read` | Only when `distros` is non-empty. Runs your install and test commands as root in a throwaway container of a distribution's official image, under its own egress list. The container shares the job's network namespace, so the egress block still applies |
+| `distro` | `contents: read` | Only when `distros` is non-empty. Runs `distro-setup-command` as root in a throwaway container of a distribution's official image under its own egress list, then runs install and test as root by default or drops to `distro-user` when set. The container shares the job's network namespace, so the egress block still applies |
 | `coverage` | `contents: read`, `id-token: write` | Downloads the report artifact and uploads to Codecov over OIDC. Never runs on a pull request, so nothing your tests execute ever runs beside a token. Coverage therefore appears per push to the default branch, not per pull request |
 | `smoke` | `contents: read` | Installs the project and runs `smoke-command` |
 | `docker` | `contents: read` | Builds the image for one platform, never pushes, runs `docker-test-command` against it |
@@ -89,8 +89,23 @@ row, and a test checks that the example grants every permission the workflow dec
   worth turning on without a script of your own.
 - **Workflow lint under `block`** needs `registry.npmjs.org` for actionlint, so the default list carries it; before that
   it was an entry every caller added by hand (issue #65).
+- **Non-root distro container tests (`distro-user`).** Official distribution images start as root so `distro-setup-command`
+  can install packages with `apt-get` or `dnf`. A test suite that checks POSIX `chmod 000` errors or enforces a non-root
+  guard can set `distro-user: runner` (matches the host runner's non-zero UID:GID so `/src` stays owned by that user) or a
+  numeric `uid:gid` (both IDs in `1..2147483647`). After setup completes, the container creates an atomic `0700` directory
+  under `/tmp` with private `0700` `home`, `tmp`, and `venv` subdirectories owned by that user (using `O_NOFOLLOW`
+  descriptors), ensures `/etc/passwd` and `/etc/group` entries exist, and drops privileges irreversibly before creating the
+  virtual environment and running `install-command` and `test-command`. Empty (the default) preserves root execution for
+  backwards compatibility; `0` or any malformed value fails closed before `docker run`.
+- **Non-group-writable Python path (`non-group-writable-python`).** Hosted runner toolcache directories can sit under a
+  group-writable parent, which causes strict child-process path checks to refuse the interpreter. Set
+  `non-group-writable-python: true` (off by default) to prepare a verified interpreter and virtual environment under a `0700`
+  directory inside `$HOME` without needing `sudo`: if the active Python installation sits under a group- or world-writable
+  path, the step copies its base prefix cleanly with group/world write bits removed, creates a fresh virtual environment,
+  verifies every traversed directory and symlink target plus the live interpreter, and exports it via `GITHUB_PATH` and
+  `GITHUB_ENV`. Windows runners or any group-/world-writable ancestor fail closed.
 
-**Inputs** (48), read from `python-ci.yml`:
+**Inputs** (50), read from `python-ci.yml`:
 
 | Input | Type | Default | Meaning |
 |---|---|---|---|
@@ -105,6 +120,7 @@ row, and a test checks that the example grants every permission the workflow dec
 | `coverage-test-command` | string | empty | Shell that runs the test suite on the coverage leg only (`coverage-python-version`, first runner) instead of `test-command`, for example `pytest --cov=src --cov-report=xml`, so the other legs skip coverage overhead. Empty, the default, runs `test-command` on every leg. |
 | `xdist` | boolean | `false` | Run the test job's pytest in parallel with pytest-xdist. Installs `pytest-xdist` (the one version locked with hashes in this workflow, with `execnet`; no input changes it) after `install-command` and sets `PYTEST_ADDOPTS=-n <xdist-workers>` for the `test-command` step, so it reaches every `pytest` in the command and nothing else, whatever else the command chains (scripts, checks) and however pytest is spelled (`pytest`, `python -m pytest`, `python -I -m pytest`). Only the test job; the distro job runs the command as written. Off by default, so a caller that sets nothing is unchanged. Tests must not share state (a fixed port, one file path) to run under it. |
 | `xdist-workers` | string | `auto` | Worker count with `xdist` - `auto` (one per CPU), `logical` (one per logical CPU) or a whole number. Anything else fails the job. |
+| `non-group-writable-python` | boolean | `false` | Run the `test` job with a Python interpreter whose full directory chain (including symlink targets and `sys.base_prefix`) has no group-writable or world-writable components, working under `disable-sudo: true`. Off by default so existing callers are unchanged. When enabled on a POSIX runner, copies a group-writable toolcache installation into a `0700` directory under `$HOME`, creates a clean virtual environment there, verifies every path component and the live interpreter, and fails closed on Windows or any misconfigured permissions. |
 | `coverage-file` | string | `coverage.xml` | Coverage report path uploaded as an artifact when present. |
 | `coverage-threshold` | string | empty | Minimum total line coverage, a percentage such as `85`; the test job fails below it. Read from `coverage-file` (Cobertura XML, which coverage.py and pytest-cov write) on the leg that uploads it, so the test command must produce that file. Empty skips the check. |
 | `codecov` | boolean | `false` | Upload the coverage report to Codecov over GitHub OIDC; no Codecov token is stored anywhere. The repository must be enabled in the Codecov GitHub App. |
@@ -131,6 +147,7 @@ row, and a test checks that the example grants every permission the workflow dec
 | `distro-egress-policy` | string | `block` | harden-runner egress policy for the `distro` job - `audit` logs outbound connections, `block` allows only `distro-allowed-endpoints` and `extra-allowed-endpoints`. |
 | `distro-allowed-endpoints` | string | `archive.ubuntu.com:80 auth.docker.io:443 deb.debian.org:80 deb.parrot.sh:443 docker-images-prod.s3.dualstack.us-east-1.amazonaws.com:443 files.pythonhosted.org:443 kali.download:80 ports.ubuntu.com:80 production.cloudfront.docker.com:443 pypi.org:443 registry-1.docker.io:443 security.ubuntu.com:80` | harden-runner allow-list for the `distro` job in `block`, space-separated host:port entries. The default is Docker Hub's image pull (registry, auth, CDN and the S3 host layer blobs redirect to), the package mirrors of the Debian, Ubuntu, Kali and Parrot images, and the PyPI hosts the install command reaches. A distribution not named here (Fedora, whose metalink mirrors vary by run) needs its hosts in `extra-allowed-endpoints`, or `distro-egress-policy` set to `audit`. Wildcards are not supported and a newline-separated list matches nothing. |
 | `distro-continue-on-error` | boolean | `false` | Let a failing distro run leave the gate green. For a suite that assumes a non-root user or a newer Python than the distribution ships; the result stays visible on the job. |
+| `distro-user` | string | empty | Non-root user for the `distro` job's install and test commands (setup still runs as root so package managers work). Empty, the default, runs everything as root for backwards compatibility. Pass `runner` to use the host runner's own non-zero UID:GID (so `/src` stays owned by that user), or a numeric `uid:gid` with both IDs in 1..2147483647 (0 is refused). Any other value fails the job before starting the container. |
 | `egress-policy` | string | `audit` | harden-runner egress policy for every job except `distro` - `audit` logs outbound connections, `block` allows only `allowed-endpoints`. Jobs that hold no secret follow `egress-policy-secretless` instead (EX-0001). |
 | `egress-policy-secretless` | string | `block` | harden-runner egress policy for the jobs that hold no stored secret, no OIDC token and no write-scoped or publish-capable token (read-only contents, a SARIF upload at most), and whose output no privileged job consumes - exactly `audit` or `block`. Defaults to `block` since security exception EX-0001 (GitHub-hosted runners in westus2 broke harden-runner `block`) was closed on 2026-11-02 after harden-runner v2.22.3 passed on westus2; see docs/security/exceptions/. Every job still has the default read-only job token. Set `audit` to opt out if the defect recurs. Any other job follows `egress-policy`. Any other value fails the job. |
 | `allowed-endpoints` | string | `api.doppler.com:443 api.github.com:443 auth.docker.io:443 cli.codecov.io:443 deb.debian.org:80 files.pythonhosted.org:443 ghcr.io:443 github.com:443 ingest.codecov.io:443 keybase.io:443 mirror.gcr.io:443 pkg-containers.githubusercontent.com:443 production.cloudfront.docker.com:443 pypi.org:443 raw.githubusercontent.com:443 registry-1.docker.io:443 registry.npmjs.org:443 release-assets.githubusercontent.com:443 storage.googleapis.com:443` | harden-runner allow-list for `block`, space-separated host:port entries. The default is every endpoint this workflow's jobs reached in audit mode across the calling repositories; the runner's own infrastructure needs no entry. Wildcards are not supported and a newline-separated list matches nothing. |

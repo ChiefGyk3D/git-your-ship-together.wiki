@@ -23,6 +23,7 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.45.0 (2026-12-24), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Add non-root distro user and clean Python path options to python-ci (#526, #459) ([#552](https://github.com/ChiefGyk3D/git-your-ship-together/pull/552))
 - Harden wiki-publish tree validation and optional expected-sha guard (#431, #432) ([#551](https://github.com/ChiefGyk3D/git-your-ship-together/pull/551))
 - Fix pre-existing ruff lint and format issues in scripts (#548) ([#549](https://github.com/ChiefGyk3D/git-your-ship-together/pull/549))
 - Parallelize ci.yml with 8 balanced test shards and 7 dast-live groups (#547) ([#550](https://github.com/ChiefGyk3D/git-your-ship-together/pull/550))
