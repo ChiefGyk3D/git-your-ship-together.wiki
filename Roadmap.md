@@ -23,6 +23,8 @@ repository and the issue tracker are right and this page has a bug.
 Generated from git: the merges to `main` since v1.45.0 (2026-12-24), newest first. Nothing here is
 typed, so it cannot go stale; at a release it moves, by hand, into a dated block below.
 
+- Update tool locks for pytest-xdist, semgrep, and Cisco scanners (#541) ([#542](https://github.com/ChiefGyk3D/git-your-ship-together/pull/542))
+- build(deps): bump the actions group across 1 directory with 10 updates ([#530](https://github.com/ChiefGyk3D/git-your-ship-together/pull/530))
 - Improve ci.yml wall time by sharding tests and dast-live (#539) ([#540](https://github.com/ChiefGyk3D/git-your-ship-together/pull/540))
 - Make an unknown tag ancestry verdict untrusted ([#457](https://github.com/ChiefGyk3D/git-your-ship-together/pull/457))
 - build(deps): bump library/python from `a2b82f3` to `03d49e0` in /fixture ([#502](https://github.com/ChiefGyk3D/git-your-ship-together/pull/502))
